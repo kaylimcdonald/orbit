@@ -1,3 +1,3 @@
 # orbit
 
-A shared-project tracker.
+A shared-project tracker for groups.
