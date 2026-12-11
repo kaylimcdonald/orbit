@@ -410,6 +410,272 @@
     }
 
     /* =========================================================
+       6b. THE APP: TASKS
+       Floating tasks (left) + the crew (right). Stacked on phones.
+       ========================================================= */
+    .tasks {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .tasks[hidden] { display: none; }
+    @media (min-width: 820px) {
+      .tasks { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
+    }
+
+    .tasks-pool,
+    .crew {
+      padding: 22px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+    @media (min-width: 640px) {
+      .tasks-pool, .crew { padding: 24px; }
+    }
+
+    .tasks__head h3 { font-size: 26px; }
+    .tasks__sub {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    /* Floating tasks panel glows soft gold while an assigned task hovers it */
+    .tasks-pool {
+      transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .tasks-pool.is-drop {
+      border-color: rgba(255, 217, 160, 0.55);
+      background: rgba(255, 217, 160, 0.045);
+      box-shadow: 0 0 0 1px rgba(255, 217, 160, 0.16), 0 0 36px rgba(255, 217, 160, 0.14);
+    }
+
+    .task-add { display: flex; gap: 8px; }
+    .task-add .btn { flex: none; }
+
+    .task-chips {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .task-chips:empty { display: none; }
+
+    .task-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      padding: 7px 14px 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 14px;
+      line-height: 1.3;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;                 /* let touch drags work instead of scrolling */
+      transition:
+        transform var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        background-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease),
+        opacity var(--dur) var(--ease);
+    }
+    .task-chip svg { width: 12px; height: 12px; flex: none; }
+    .task-chip__text { min-width: 0; overflow-wrap: anywhere; }
+    @media (hover: hover) {
+      .task-chip:hover {
+        transform: translateY(-2px);
+        border-color: rgba(190, 180, 255, 0.28);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      }
+    }
+
+    /* The tilted copy that follows the pointer */
+    .task-chip.is-ghost {
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 1000;
+      max-width: 260px;
+      pointer-events: none;
+      background: rgba(32, 25, 66, 0.92);
+      border-color: rgba(255, 217, 160, 0.35);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 217, 160, 0.12);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: none;
+    }
+    .is-drag-source { opacity: 0.35; }
+    .is-new { animation: row-in 420ms var(--ease) both; }
+
+    .tasks__all-home {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 20px;
+      color: var(--muted);
+    }
+
+    /* Crew cards */
+    .crew__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 480px) {
+      .crew__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .crew-card {
+      --c: #9C8CFF;                        /* set per person from JS */
+      --c-soft: rgba(156, 140, 255, 0.5);
+      --c-glow: rgba(156, 140, 255, 0.35);
+      --c-faint: rgba(156, 140, 255, 0.14);
+      padding: 14px 14px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.025);
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .crew-card.is-drop {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: var(--c-soft);
+      box-shadow: 0 0 28px var(--c-faint);
+    }
+
+    .crew-card__head { display: flex; align-items: center; gap: 9px; }
+    .crew-card__dot {
+      width: 9px; height: 9px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c-glow);
+    }
+    .crew-card__name {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 21px;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .crew-card__count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .crew-card__bar {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+    .crew-card__bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c-glow);
+      transition: width 600ms var(--ease);
+    }
+
+    .crew-card__tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    .crew-card__empty { margin: 0; font-size: 13px; color: var(--muted); }
+
+    .crew-task {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 -6px;
+      padding-left: 6px;
+      border-radius: 8px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: background-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    }
+    .crew-task:hover { background: rgba(255, 255, 255, 0.035); }
+
+    .crew-task__label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      cursor: inherit;
+    }
+    .crew-task__check {
+      appearance: none;
+      -webkit-appearance: none;
+      flex: none;
+      width: 16px; height: 16px;
+      margin: 2px 0 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--c);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .crew-task__check:checked {
+      background: var(--c);
+      box-shadow: 0 0 10px var(--c-glow), 0 0 0 3px var(--c-faint);
+    }
+    .crew-task__text {
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      transition: opacity var(--dur) var(--ease);
+    }
+    .crew-task.is-done .crew-task__text {
+      text-decoration: line-through;
+      text-decoration-color: rgba(237, 232, 255, 0.5);
+      opacity: 0.45;
+    }
+
+    .crew-task__unassign {
+      appearance: none;
+      flex: none;
+      width: 28px; height: 28px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .crew-task:hover .crew-task__unassign,
+    .crew-task:has(:focus-visible) .crew-task__unassign { opacity: 1; }
+    .crew-task__unassign:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); border-color: var(--glass-border); }
+    @media (hover: none) {
+      .crew-task__unassign { opacity: 0.7; }      /* no hover on touch screens */
+    }
+
+    body.is-dragging { user-select: none; -webkit-user-select: none; }
+    body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+
+    /* =========================================================
        7. REDUCED MOTION
        (The JS also slows the orbits and stops twinkle/parallax.)
        ========================================================= */
@@ -506,6 +772,30 @@
           <p class="visually-hidden" id="sky-summary" aria-live="polite"></p>
         </div>
 
+        <!-- ---------- Tasks ---------- -->
+        <div class="tasks" id="tasks" hidden>
+          <section class="panel tasks-pool" id="tasks-pool" aria-labelledby="pool-title">
+            <div class="tasks__head">
+              <h3 id="pool-title">Floating tasks</h3>
+              <p class="tasks__sub">Drag onto a planet or a crew card</p>
+            </div>
+            <form class="task-add" id="task-form" novalidate>
+              <input class="input" id="task-input" type="text" maxlength="80" placeholder="e.g. Draft the intro" autocomplete="off" aria-label="New task">
+              <button type="submit" class="btn" id="task-add">Add</button>
+            </form>
+            <ul class="task-chips" id="task-chips" aria-label="Unassigned tasks"></ul>
+            <p class="tasks__all-home" id="tasks-all-home" hidden>Every task has a home.</p>
+          </section>
+
+          <section class="panel crew" aria-labelledby="crew-title">
+            <div class="tasks__head">
+              <h3 id="crew-title">The crew</h3>
+              <p class="tasks__sub">Tick to complete · hover a task to unassign</p>
+            </div>
+            <div class="crew__grid" id="crew-grid"></div>
+          </section>
+        </div>
+
       </div>
     </section>
 
@@ -594,8 +884,28 @@
 
     /* =========================================================
        3. STORAGE (localStorage)
-       Project shape: { name: string, deadline: "YYYY-MM-DD", people: string[] }
+       Project shape: { name: string, deadline: "YYYY-MM-DD", people: string[],
+                        tasks: { id, text, assignee: person index | null, done }[] }
        ========================================================= */
+    // Keep only well-formed tasks; a task that isn't assigned can't be done
+    function cleanTasks(list, peopleCount) {
+      if (!Array.isArray(list)) return [];
+      const seen = {};
+      return list
+        .filter((t) => t && typeof t.text === "string" && t.text.trim())
+        .map((t) => {
+          let id = typeof t.id === "string" && t.id ? t.id : makeTaskId();
+          if (seen[id]) id = makeTaskId();
+          seen[id] = true;
+          const assignee = Number.isInteger(t.assignee) && t.assignee >= 0 && t.assignee < peopleCount ? t.assignee : null;
+          return { id: id, text: t.text.trim().slice(0, 80), assignee: assignee, done: assignee !== null && t.done === true };
+        });
+    }
+
+    function makeTaskId() {
+      return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
     function loadProject() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -609,7 +919,7 @@
           .map((s) => s.trim())
           .slice(0, MAX_PEOPLE);
         if (people.length < MIN_PEOPLE) return null;
-        return { name: p.name, deadline: p.deadline, people: people };
+        return { name: p.name, deadline: p.deadline, people: people, tasks: cleanTasks(p.tasks, people.length) };
       } catch (e) {
         return null;
       }
@@ -635,6 +945,7 @@
       let layout = null;            // ring sizes, sun size, center
       let backStars = [], frontStars = [];
       let planets = [];
+      let dropTarget = -1;          // index of the planet glowing under a dragged task
 
       // Parallax: target follows the mouse, current eases toward it
       const PARALLAX_BACK = 7;      // px of travel for the back layer
@@ -705,6 +1016,7 @@
           const ring = RING_FOR_PERSON[i];
           const k = ringSeen[ring]++;
           return {
+            index: i,
             name: truncate(name, 16),
             color: PLANET_COLORS[i],
             ring: ring,
@@ -787,6 +1099,23 @@
         const r = L.planetR * (0.86 + 0.14 * depth) * (0.6 + 0.4 * appear);
 
         ctx.globalAlpha = appear;
+
+        // drop target: soft glow ring while a task hovers this planet
+        if (p.index === dropTarget) {
+          const ringR = r * 2.6 + 4;
+          const halo = ctx.createRadialGradient(x, y, r, x, y, ringR * 1.7);
+          halo.addColorStop(0, rgba(p.color, 0.38));
+          halo.addColorStop(1, rgba(p.color, 0));
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(x, y, ringR * 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = rgba(p.color, 0.85);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x, y, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         // soft glow
         const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 2.8);
@@ -925,7 +1254,32 @@
       start();
       requestAnimationFrame(() => canvas.classList.add("is-ready"));
 
-      return { setPeople: setPeople };
+      /* ---- Drag and drop: which planet is under a screen point? ---- */
+      function planetAt(clientX, clientY) {
+        if (!layout) return -1;
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        if (x < 0 || y < 0 || x > rect.width || y > rect.height) return -1;
+        let best = -1;
+        let bestD = Math.max(24, layout.planetR * 3.2);   // generous, finger-sized target
+        planets.forEach((p) => {
+          if (realTime < p.appearAt) return;
+          const ring = layout.rings[p.ring];
+          const angle = p.phase + simTime * p.speed;
+          const d = Math.hypot(layout.cx + Math.cos(angle) * ring.rx - x, layout.cy + Math.sin(angle) * ring.ry - y);
+          if (d < bestD) { bestD = d; best = p.index; }
+        });
+        return best;
+      }
+
+      function setDropTarget(index) {
+        if (index === dropTarget) return;
+        dropTarget = index;
+        if (!rafId) render();
+      }
+
+      return { setPeople: setPeople, planetAt: planetAt, setDropTarget: setDropTarget };
     }
 
 
@@ -950,11 +1304,19 @@
       skyDue: $("sky-due"),
       skyEmpty: $("sky-empty"),
       skySummary: $("sky-summary"),
-      edit: $("edit-btn")
+      edit: $("edit-btn"),
+      tasks: $("tasks"),
+      pool: $("tasks-pool"),
+      taskForm: $("task-form"),
+      taskInput: $("task-input"),
+      chips: $("task-chips"),
+      allHome: $("tasks-all-home"),
+      crew: $("crew-grid")
     };
 
     let project = loadProject();     // the saved project (or null)
     let draftPeople = [];            // names being edited in the setup panel
+    let draftOrigin = [];            // each draft person's index in the saved project (-1 = new)
 
     const sky = createSky(els.sky, els.canvas);
 
@@ -995,6 +1357,7 @@
         remove.disabled = draftPeople.length <= MIN_PEOPLE;
         remove.addEventListener("click", () => {
           draftPeople.splice(i, 1);
+          draftOrigin.splice(i, 1);
           renderPeople(Math.min(i, draftPeople.length - 1));
         });
 
@@ -1017,6 +1380,7 @@
       els.name.value = editing ? project.name : "";
       els.deadline.value = editing ? project.deadline : "";
       draftPeople = editing ? project.people.slice() : ["", ""];
+      draftOrigin = draftPeople.map((_, i) => (editing ? i : -1));
       els.setupTitle.textContent = editing ? "Edit project" : "Set up your project";
       els.start.textContent = editing ? "Save" : "Start";
       els.cancel.hidden = !editing;
@@ -1051,7 +1415,11 @@
     function readForm() {
       const name = els.name.value.trim();
       const deadline = els.deadline.value;
-      const people = draftPeople.map((s) => s.trim()).filter(Boolean);
+      const kept = [];
+      draftPeople.forEach((s, i) => {
+        if (s.trim()) kept.push({ name: s.trim(), from: draftOrigin[i] });
+      });
+      const people = kept.map((k) => k.name);
 
       if (!name) { showError("Give your project a name.", els.name); return null; }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) { showError("Pick a deadline date.", els.deadline); return null; }
@@ -1061,7 +1429,12 @@
         if (empty) empty.focus();
         return null;
       }
-      return { name: name, deadline: deadline, people: people.slice(0, MAX_PEOPLE) };
+      return {
+        name: name,
+        deadline: deadline,
+        people: people.slice(0, MAX_PEOPLE),
+        from: kept.slice(0, MAX_PEOPLE).map((k) => k.from)
+      };
     }
 
     /* ---- Push the project into the sky + header text ---- */
@@ -1081,12 +1454,14 @@
         els.skySummary.textContent = "";
         sky.setPeople([]);
       }
+      renderTasks();
     }
 
     /* ---- Events ---- */
     els.addPerson.addEventListener("click", () => {
       if (draftPeople.length >= MAX_PEOPLE) return;
       draftPeople.push("");
+      draftOrigin.push(-1);
       clearError();
       renderPeople(draftPeople.length - 1);
     });
@@ -1095,6 +1470,17 @@
       e.preventDefault();
       const next = readForm();
       if (!next) return;
+      // Carry tasks over: follow each person to their new spot; tasks of removed people float again
+      const newIndex = {};
+      next.from.forEach((old, i) => { if (old >= 0) newIndex[old] = i; });
+      delete next.from;
+      next.tasks = (project ? project.tasks : []).map((t) => {
+        if (t.assignee === null) return t;
+        const i = newIndex[t.assignee];
+        return i === undefined
+          ? { id: t.id, text: t.text, assignee: null, done: false }
+          : { id: t.id, text: t.text, assignee: i, done: t.done };
+      });
       project = next;
       saveProject(project);
       applyProject();
@@ -1111,6 +1497,340 @@
 
     els.name.addEventListener("input", clearError);
     els.deadline.addEventListener("input", clearError);
+
+
+    /* =========================================================
+       5b. TASKS: floating chips, crew cards, drag and drop
+       ========================================================= */
+    const STAR_ICON =
+      '<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#FFD9A0" d="M6 .7l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 8.9l-3.2 1.7.6-3.6L.8 4.5l3.6-.5z"/></svg>';
+
+    let justMovedId = null;          // gently animate the task that just arrived somewhere
+    const lastPct = {};              // progress per person, so the bars can animate between renders
+
+    function findTask(id) {
+      return project ? project.tasks.find((t) => t.id === id) : null;
+    }
+
+    function commitTasks(focus) {
+      saveProject(project);
+      renderTasks(focus);
+    }
+
+    function makeChip(task, ghost) {
+      const chip = document.createElement(ghost ? "div" : "li");
+      chip.className = "task-chip" + (ghost ? " is-ghost" : "") + (!ghost && task.id === justMovedId ? " is-new" : "");
+      chip.dataset.taskId = task.id;
+      chip.innerHTML = STAR_ICON;
+      const text = document.createElement("span");
+      text.className = "task-chip__text";
+      text.textContent = task.text;
+      chip.appendChild(text);
+      return chip;
+    }
+
+    function makeCrewTask(task, personName) {
+      const li = document.createElement("li");
+      li.className = "crew-task" + (task.done ? " is-done" : "") + (task.id === justMovedId ? " is-new" : "");
+      li.dataset.taskId = task.id;
+
+      const label = document.createElement("label");
+      label.className = "crew-task__label";
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "crew-task__check";
+      check.checked = task.done;
+      const text = document.createElement("span");
+      text.className = "crew-task__text";
+      text.textContent = task.text;
+      label.append(check, text);
+
+      const undo = document.createElement("button");
+      undo.type = "button";
+      undo.className = "crew-task__unassign";
+      undo.textContent = "↩︎";
+      undo.title = "Unassign";
+      undo.setAttribute("aria-label", "Unassign " + task.text + " from " + personName);
+
+      li.append(label, undo);
+      return li;
+    }
+
+    // focus: { id, part: "check" | "chip" } to put focus back after a re-render
+    function renderTasks(focus) {
+      els.tasks.hidden = !project;
+      if (!project) return;
+      const tasks = project.tasks;
+
+      // Floating tasks
+      els.chips.innerHTML = "";
+      const floating = tasks.filter((t) => t.assignee === null);
+      floating.forEach((t) => els.chips.appendChild(makeChip(t)));
+      els.allHome.hidden = !(tasks.length > 0 && floating.length === 0);
+
+      // The crew
+      els.crew.innerHTML = "";
+      const bars = [];
+      project.people.forEach((name, i) => {
+        const color = PLANET_COLORS[i];
+        const mine = tasks.filter((t) => t.assignee === i);
+        const done = mine.filter((t) => t.done).length;
+        const pct = mine.length ? Math.round((done / mine.length) * 100) : 0;
+
+        const card = document.createElement("article");
+        card.className = "crew-card";
+        card.dataset.person = String(i);
+        card.style.setProperty("--c", color);
+        card.style.setProperty("--c-soft", rgba(color, 0.5));
+        card.style.setProperty("--c-glow", rgba(color, 0.45));
+        card.style.setProperty("--c-faint", rgba(color, 0.16));
+
+        const head = document.createElement("header");
+        head.className = "crew-card__head";
+        const dot = document.createElement("span");
+        dot.className = "crew-card__dot";
+        const title = document.createElement("h4");
+        title.className = "crew-card__name";
+        title.textContent = name;
+        title.title = name;
+        const count = document.createElement("span");
+        count.className = "crew-card__count";
+        count.textContent = done + "/" + mine.length;
+        count.setAttribute("aria-label", done + " of " + mine.length + " done");
+        head.append(dot, title, count);
+
+        const bar = document.createElement("div");
+        bar.className = "crew-card__bar";
+        bar.setAttribute("role", "progressbar");
+        bar.setAttribute("aria-label", name + " progress");
+        bar.setAttribute("aria-valuemin", "0");
+        bar.setAttribute("aria-valuemax", "100");
+        bar.setAttribute("aria-valuenow", String(pct));
+        const fill = document.createElement("span");
+        const key = name + "|" + i;
+        fill.style.width = (key in lastPct ? lastPct[key] : pct) + "%";
+        bar.appendChild(fill);
+        bars.push({ fill: fill, pct: pct });
+        lastPct[key] = pct;
+
+        card.append(head, bar);
+
+        if (mine.length) {
+          const list = document.createElement("ul");
+          list.className = "crew-card__tasks";
+          mine.forEach((t) => list.appendChild(makeCrewTask(t, name)));
+          card.appendChild(list);
+        } else {
+          const empty = document.createElement("p");
+          empty.className = "crew-card__empty";
+          empty.textContent = "Nothing yet";
+          card.appendChild(empty);
+        }
+
+        els.crew.appendChild(card);
+      });
+
+      // Let the bars grow from their old width to the new one
+      requestAnimationFrame(() => bars.forEach((b) => { b.fill.style.width = b.pct + "%"; }));
+
+      if (focus) {
+        const row = els.tasks.querySelector('[data-task-id="' + focus.id + '"]');
+        const target = row && (focus.part === "check" ? row.querySelector(".crew-task__check") : null);
+        if (target) target.focus({ preventScroll: true });
+      }
+      justMovedId = null;
+    }
+
+    /* ---- Add a task (button or Enter) ---- */
+    els.taskForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!project) return;
+      const text = els.taskInput.value.trim();
+      if (!text) { els.taskInput.focus(); return; }
+      const task = { id: makeTaskId(), text: text.slice(0, 80), assignee: null, done: false };
+      project.tasks.push(task);
+      justMovedId = task.id;
+      els.taskInput.value = "";
+      commitTasks();
+      els.taskInput.focus();
+    });
+
+    /* ---- Tick to complete, ↩ to unassign ---- */
+    els.crew.addEventListener("change", (e) => {
+      const check = e.target.closest(".crew-task__check");
+      if (!check) return;
+      const task = findTask(check.closest(".crew-task").dataset.taskId);
+      if (!task) return;
+      task.done = check.checked;
+      commitTasks({ id: task.id, part: "check" });
+    });
+
+    els.crew.addEventListener("click", (e) => {
+      const undo = e.target.closest(".crew-task__unassign");
+      if (!undo) return;
+      const task = findTask(undo.closest(".crew-task").dataset.taskId);
+      if (!task) return;
+      task.assignee = null;
+      task.done = false;
+      justMovedId = task.id;
+      commitTasks();
+    });
+
+    /* ---- Drag and drop (pointer events: mouse, pen and touch) ---- */
+    const DRAG_THRESHOLD = 5;        // px the pointer must travel before a drag starts
+    let drag = null;
+
+    els.tasks.addEventListener("pointerdown", (e) => {
+      if (drag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      const item = e.target.closest(".task-chip, .crew-task");
+      if (!item || e.target.closest("button, input")) return;
+      drag = {
+        id: item.dataset.taskId,
+        item: item,
+        pointerId: e.pointerId,
+        startX: e.clientX, startY: e.clientY,
+        x: e.clientX, y: e.clientY,
+        started: false,
+        ghost: null, offX: 0, offY: 0,
+        target: null, raf: 0
+      };
+      window.addEventListener("pointermove", onDragMove, { passive: false });
+      window.addEventListener("pointerup", onDragEnd);
+      window.addEventListener("pointercancel", onDragCancel);
+      window.addEventListener("keydown", onDragKey);
+    });
+
+    function startDrag() {
+      const task = findTask(drag.id);
+      if (!task) { endDrag(); return; }
+      drag.started = true;
+
+      const ghost = makeChip(task, true);
+      document.body.appendChild(ghost);
+      const rect = drag.item.getBoundingClientRect();
+      if (drag.item.classList.contains("task-chip")) {
+        drag.offX = drag.startX - rect.left;
+        drag.offY = drag.startY - rect.top;
+      } else {
+        drag.offX = 18;
+        drag.offY = ghost.offsetHeight / 2;
+      }
+      drag.ghost = ghost;
+      drag.item.classList.add("is-drag-source");
+      document.body.classList.add("is-dragging");
+      moveGhost();
+      drag.raf = requestAnimationFrame(dragFrame);
+    }
+
+    function moveGhost() {
+      drag.ghost.style.transform =
+        "translate3d(" + (drag.x - drag.offX) + "px," + (drag.y - drag.offY) + "px,0) rotate(-4deg)";
+    }
+
+    // What would the task land on at this point? null = nowhere new
+    function dropTargetAt(x, y) {
+      const task = findTask(drag.id);
+      if (!task) return null;
+      const planet = sky.planetAt(x, y);
+      if (planet >= 0) {
+        return planet !== task.assignee ? { kind: "person", index: planet, planet: true } : null;
+      }
+      const el = document.elementFromPoint(x, y);
+      if (!el) return null;
+      const card = el.closest(".crew-card");
+      if (card) {
+        const i = Number(card.dataset.person);
+        return i !== task.assignee ? { kind: "person", index: i, el: card } : null;
+      }
+      const pool = el.closest(".tasks-pool");
+      if (pool && task.assignee !== null) return { kind: "pool", el: pool };
+      return null;
+    }
+
+    function showTarget(target) {
+      const prev = drag.target;
+      if (prev && prev.el && (!target || prev.el !== target.el)) prev.el.classList.remove("is-drop");
+      if (target && target.el) target.el.classList.add("is-drop");
+      sky.setDropTarget(target && target.planet ? target.index : -1);
+      drag.target = target;
+    }
+
+    // Runs every frame while dragging: planets keep orbiting, and the page
+    // scrolls when the pointer nears the top or bottom edge (helps on phones)
+    function dragFrame() {
+      if (!drag || !drag.started) return;
+      const edge = 60;
+      const vh = window.innerHeight;
+      let dy = 0;
+      if (drag.y < edge) dy = -Math.ceil((edge - drag.y) / 5);
+      else if (drag.y > vh - edge) dy = Math.ceil((drag.y - (vh - edge)) / 5);
+      if (dy) window.scrollBy(0, dy);
+      showTarget(dropTargetAt(drag.x, drag.y));
+      drag.raf = requestAnimationFrame(dragFrame);
+    }
+
+    function onDragMove(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      if (!drag.started) {
+        if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) < DRAG_THRESHOLD) return;
+        startDrag();
+        if (!drag) return;
+      }
+      e.preventDefault();
+      moveGhost();
+      showTarget(dropTargetAt(drag.x, drag.y));
+    }
+
+    function onDragEnd(e) {
+      if (!drag || e.pointerId !== drag.pointerId) return;
+      if (!drag.started) { endDrag(); return; }   // a plain click: let it through
+
+      const target = dropTargetAt(e.clientX, e.clientY);
+      const task = findTask(drag.id);
+      swallowNextClick();
+      endDrag();
+      if (!task || !target) return;
+
+      if (target.kind === "person") task.assignee = target.index;
+      else task.assignee = null;
+      task.done = false;                          // moving a task always resets it
+      justMovedId = task.id;
+      commitTasks();
+    }
+
+    function onDragCancel(e) {
+      if (drag && e.pointerId === drag.pointerId) endDrag();
+    }
+
+    function onDragKey(e) {
+      if (e.key === "Escape" && drag && drag.started) endDrag();
+    }
+
+    function endDrag() {
+      if (!drag) return;
+      if (drag.started) {
+        showTarget(null);
+        cancelAnimationFrame(drag.raf);
+        drag.ghost.remove();
+        drag.item.classList.remove("is-drag-source");
+        document.body.classList.remove("is-dragging");
+      }
+      window.removeEventListener("pointermove", onDragMove);
+      window.removeEventListener("pointerup", onDragEnd);
+      window.removeEventListener("pointercancel", onDragCancel);
+      window.removeEventListener("keydown", onDragKey);
+      drag = null;
+    }
+
+    // After a drag, the browser may still fire a click (e.g. toggling a row's
+    // checkbox through its label). Eat that one click.
+    function swallowNextClick() {
+      const eat = (e) => { e.preventDefault(); e.stopPropagation(); };
+      window.addEventListener("click", eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", eat, { capture: true }), 0);
+    }
 
 
     /* =========================================================
