@@ -1,0 +1,17 @@
+# Not part of the public site: keep these out of the static assets.
+.git
+.github
+.gitignore
+.assetsignore
+.wrangler
+.dev.vars*
+.env*
+node_modules
+src
+wrangler.json
+wrangler.jsonc
+wrangler.toml
+package.json
+package-lock.json
+README.md
+*.md
