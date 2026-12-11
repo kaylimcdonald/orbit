@@ -419,6 +419,59 @@
     }
     .sky__progress[hidden] { display: block; opacity: 0; }
 
+    /* Balance meter: an eclipse that lines up when the work is split evenly */
+    .sky__balance {
+      position: absolute;
+      top: 74px; right: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 4px 3px 6px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      color: color-mix(in srgb, var(--muted), var(--text) calc(var(--dawn) * 100%));
+      text-shadow: 0 1px 8px rgba(15, 11, 36, calc(var(--dawn) * 0.55));
+      cursor: help;
+      transition: color 1200ms var(--ease), opacity var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    }
+    .sky__balance[hidden] { display: inline-flex; opacity: 0; visibility: hidden; pointer-events: none; }
+    .sky__balance svg { width: 26px; height: 16px; flex: none; overflow: visible; }
+    .sky__balance-moon {
+      transition: transform 900ms var(--ease), opacity 900ms var(--ease);
+    }
+    .sky__balance-score { min-width: 2ch; text-align: right; }
+    .sky__balance-tip {
+      position: absolute;
+      top: calc(100% + 6px); right: 0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 11, 36, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      letter-spacing: 0;
+      color: var(--text);
+      text-shadow: none;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    }
+    .sky__balance:focus-visible .sky__balance-tip,
+    .sky__balance.is-open .sky__balance-tip { opacity: 1; transform: none; }
+    @media (hover: hover) {
+      .sky__balance:hover { background: rgba(15, 11, 36, 0.35); border-color: var(--glass-border); }
+      .sky__balance:hover .sky__balance-tip { opacity: 1; transform: none; }
+    }
+
     .sky__empty {
       position: absolute;
       left: 0; right: 0; bottom: 18px;
@@ -440,6 +493,7 @@
       .sky__meta { font-size: 13px; }
       .sky__edit { top: 20px; right: 20px; }
       .sky__progress { top: 62px; right: 22px; }
+      .sky__balance { top: 82px; right: 18px; }
     }
 
     /* =========================================================
@@ -483,6 +537,101 @@
       border-color: rgba(255, 217, 160, 0.55);
       background: rgba(255, 217, 160, 0.045);
       box-shadow: 0 0 0 1px rgba(255, 217, 160, 0.16), 0 0 36px rgba(255, 217, 160, 0.14);
+    }
+
+    .pool__title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Divide evenly: a quiet glass button with a hint when there's nothing to do */
+    .divide {
+      position: relative;
+      flex: none;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: rgba(237, 232, 255, 0.86);
+    }
+    /* dimmed by colour, not opacity, so the hint inside stays readable */
+    .divide[aria-disabled="true"] {
+      cursor: not-allowed;
+      color: rgba(237, 232, 255, 0.34);
+      background: rgba(255, 255, 255, 0.015);
+      border-color: rgba(190, 180, 255, 0.07);
+    }
+    .divide[aria-disabled="true"]:hover { background: rgba(255, 255, 255, 0.015); border-color: rgba(190, 180, 255, 0.07); }
+    .divide__hint {
+      position: absolute;
+      top: calc(100% + 6px); right: 0;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 11, 36, 0.92);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-3px);
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+      z-index: 2;
+    }
+    .divide.is-empty:hover .divide__hint,
+    .divide.is-empty:focus-visible .divide__hint,
+    .divide.is-empty.is-hinting .divide__hint { opacity: 1; transform: none; }
+
+    /* Effort: 1-3 tiny dots; click to cycle Small -> Medium -> Large */
+    .effort {
+      appearance: none;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 22px;
+      height: 22px;
+      margin: -4px -4px -4px 0;
+      padding: 0 5px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--sun);
+      cursor: pointer;
+      transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .effort:hover { background: rgba(255, 255, 255, 0.07); border-color: var(--glass-border); }
+    .effort i {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 5px currentColor;
+      animation: dot-in 320ms var(--ease) both;
+    }
+    @keyframes dot-in {
+      from { opacity: 0; transform: scale(0.2); }
+      to   { opacity: 1; transform: none; }
+    }
+    .crew-task .effort { color: var(--c); margin: 0; }
+    .crew-task.is-done .effort { opacity: 0.5; }
+    .task-chip.is-ghost .effort { margin-right: -4px; }
+
+    /* A chip in flight during "Divide evenly" (its spot in the list stays empty) */
+    .task-chip.is-flying { visibility: hidden; }
+    .task-chip.is-flyer {
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 1000;
+      margin: 0;
+      pointer-events: none;
+      background: rgba(32, 25, 66, 0.92);
+      border-color: rgba(255, 217, 160, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 217, 160, 0.12);
+      transition: none;
     }
 
     .task-add { display: flex; gap: 8px; }
@@ -809,6 +958,15 @@
 
           <p class="sky__progress" id="sky-progress" aria-hidden="true" hidden>0% to dawn</p>
 
+          <button type="button" class="sky__balance" id="sky-balance" aria-describedby="sky-balance-tip" hidden>
+            <svg viewBox="0 0 26 16" aria-hidden="true">
+              <circle cx="9" cy="8" r="6" fill="#FFD9A0"/>
+              <circle class="sky__balance-moon" id="sky-balance-moon" cx="9" cy="8" r="5.1" fill="#0F0B24" stroke="rgba(190,180,255,0.35)" stroke-width="0.6"/>
+            </svg>
+            <span class="sky__balance-score" id="sky-balance-score">—</span>
+            <span class="sky__balance-tip" id="sky-balance-tip" role="tooltip">Balance: how evenly the work is split.</span>
+          </button>
+
           <p class="sky__empty" id="sky-empty">Your group will orbit here</p>
 
           <!-- Screen-reader summary of what the sky shows -->
@@ -819,8 +977,11 @@
         <div class="tasks" id="tasks" hidden>
           <section class="panel tasks-pool" id="tasks-pool" aria-labelledby="pool-title">
             <div class="tasks__head">
-              <h3 id="pool-title">Floating tasks</h3>
-              <p class="tasks__sub">Drag onto a planet or a crew card</p>
+              <div class="pool__title-row">
+                <h3 id="pool-title">Floating tasks</h3>
+                <button type="button" class="btn btn--small divide" id="divide-btn">Divide evenly<span class="divide__hint" aria-hidden="true">Nothing to divide</span></button>
+              </div>
+              <p class="tasks__sub">Drag onto a planet or a crew card · tap the dots for effort</p>
             </div>
             <form class="task-add" id="task-form" novalidate>
               <input class="input" id="task-input" type="text" maxlength="80" placeholder="e.g. Draft the intro" autocomplete="off" aria-label="New task">
@@ -886,11 +1047,19 @@
     const SPEED_OUTER = 0.14;
     const SPEED_INNER = 0.32;
 
-    // Planet size (diameter, px): grows with each assigned task, then stops
+    // Planet size (diameter, px): grows with the person's total effort, then stops
     const PLANET_BASE = 14;
-    const PLANET_PER_TASK = 7;
+    const PLANET_PER_EFFORT = 4;      // each effort point (Small 1, Medium 2, Large 3)
     const PLANET_MAX = 42;            // desktop cap
     const PLANET_MAX_NARROW = 34;     // cap on phones
+
+    // Effort sizes
+    const EFFORT_NAMES = { 1: "Small", 2: "Medium", 3: "Large" };
+    const EFFORT_DEFAULT = 2;
+
+    // Divide evenly: time between chips leaving, and how long each one flies
+    const DIVIDE_STAGGER = 120;
+    const DIVIDE_FLIGHT = 560;
 
     // Night-to-dawn sky (top to bottom)
     const DAWN_STOPS = ["#2B1F5C", "#8E5C9E", "#F3B48A", "#FCE3C8"];
@@ -940,7 +1109,7 @@
     /* =========================================================
        3. STORAGE (localStorage)
        Project shape: { name: string, deadline: "YYYY-MM-DD", people: string[],
-                        tasks: { id, text, assignee: person index | null, done }[] }
+                        tasks: { id, text, assignee: person index | null, done, effort: 1|2|3 }[] }
        ========================================================= */
     // Keep only well-formed tasks; a task that isn't assigned can't be done
     function cleanTasks(list, peopleCount) {
@@ -953,7 +1122,8 @@
           if (seen[id]) id = makeTaskId();
           seen[id] = true;
           const assignee = Number.isInteger(t.assignee) && t.assignee >= 0 && t.assignee < peopleCount ? t.assignee : null;
-          return { id: id, text: t.text.trim().slice(0, 80), assignee: assignee, done: assignee !== null && t.done === true };
+          const effort = t.effort === 1 || t.effort === 2 || t.effort === 3 ? t.effort : EFFORT_DEFAULT;
+          return { id: id, text: t.text.trim().slice(0, 80), assignee: assignee, done: assignee !== null && t.done === true, effort: effort };
         });
     }
 
@@ -1073,7 +1243,7 @@
           // at the same speed, so they keep their spacing
           angle: (i / n) * Math.PI * 2 + 0.4,
           appearAt: realTime + 0.15 + i * 0.12,   // staggered fade-in
-          total: 0, done: 0,                      // from the tasks
+          total: 0, done: 0, effort: 0,           // from the tasks
           snap: true,                             // jump to targets on first update
           // current, animated values (targets are worked out from total/done)
           size: PLANET_BASE, sizeV: 0,            // diameter + spring velocity
@@ -1084,12 +1254,13 @@
         }));
       }
 
-      // stats: [{ total, done }] per person; overall: share of all tasks done (0..1)
+      // stats: [{ total, done, effort }] per person; overall: share of all tasks done (0..1)
       function setProgress(stats, overall) {
         planets.forEach((p, i) => {
-          const s = stats[i] || { total: 0, done: 0 };
+          const s = stats[i] || { total: 0, done: 0, effort: 0 };
           p.total = s.total;
           p.done = s.done;
+          p.effort = s.effort || 0;
         });
         dawnTarget = clamp(overall || 0, 0, 1);
         if (!rafId) { step(0); render(); }
@@ -1097,7 +1268,7 @@
 
       function targetsFor(p) {
         return {
-          size: Math.min(PLANET_BASE + PLANET_PER_TASK * p.total, layout ? layout.maxD : PLANET_MAX),
+          size: Math.min(PLANET_BASE + PLANET_PER_EFFORT * p.effort, layout ? layout.maxD : PLANET_MAX),
           orbit: p.total ? ORBIT_OUTER - (ORBIT_OUTER - ORBIT_INNER) * (p.done / p.total) : ORBIT_OUTER,
           ghost: p.total > 0 && p.done === 0 ? 1 : 0,
           idle: p.total === 0 ? 1 : 0
@@ -1505,6 +1676,14 @@
         return best;
       }
 
+      // A planet's centre in page (client) coordinates, or null if it isn't shown
+      function planetPoint(index) {
+        const p = planets[index];
+        if (!p || !layout) return null;
+        const rect = canvas.getBoundingClientRect();
+        return { x: rect.left + p.x, y: rect.top + p.y };
+      }
+
       function setDropTarget(index) {
         if (index === dropTarget) return;
         dropTarget = index;
@@ -1516,6 +1695,7 @@
         setProgress: setProgress,
         shootingStar: shootingStar,
         planetAt: planetAt,
+        planetPoint: planetPoint,
         setDropTarget: setDropTarget
       };
     }
@@ -1544,6 +1724,10 @@
       skySummary: $("sky-summary"),
       skyDawn: $("sky-dawn"),
       skyProgress: $("sky-progress"),
+      balance: $("sky-balance"),
+      balanceMoon: $("sky-balance-moon"),
+      balanceScore: $("sky-balance-score"),
+      divide: $("divide-btn"),
       edit: $("edit-btn"),
       tasks: $("tasks"),
       pool: $("tasks-pool"),
@@ -1719,8 +1903,8 @@
         if (t.assignee === null) return t;
         const i = newIndex[t.assignee];
         return i === undefined
-          ? { id: t.id, text: t.text, assignee: null, done: false }
-          : { id: t.id, text: t.text, assignee: i, done: t.done };
+          ? { id: t.id, text: t.text, assignee: null, done: false, effort: t.effort }
+          : { id: t.id, text: t.text, assignee: i, done: t.done, effort: t.effort };
       });
       project = next;
       saveProject(project);
@@ -1757,12 +1941,14 @@
         els.sky.style.setProperty("--dawn", "0");
         els.skyDawn.style.opacity = "0";
         els.skyProgress.hidden = true;
+        els.balance.hidden = true;
+        els.balance.classList.remove("is-open");
         els.skySummary.textContent = "";
         return;
       }
       const stats = project.people.map((_, i) => {
         const mine = project.tasks.filter((t) => t.assignee === i);
-        return { total: mine.length, done: mine.filter((t) => t.done).length };
+        return { total: mine.length, done: mine.filter((t) => t.done).length, effort: sumEffort(mine) };
       });
       const all = project.tasks.length;
       const allDone = project.tasks.filter((t) => t.done).length;
@@ -1773,8 +1959,49 @@
       els.skyDawn.style.opacity = share.toFixed(3);
       els.skyProgress.hidden = false;
       els.skyProgress.textContent = pct + "% to dawn";
-      els.skySummary.textContent = skySummaryBase + " " + allDone + " of " + all + " tasks done, " + pct + "% to dawn.";
+      const balance = balanceScore(stats.map((s) => s.effort));
+      updateBalance(balance);
+      els.skySummary.textContent = skySummaryBase + " " + allDone + " of " + all + " tasks done, " + pct + "% to dawn." +
+        (balance === null ? "" : " Balance " + balance + " out of 100.");
     }
+
+    function sumEffort(list) {
+      return list.reduce((sum, t) => sum + t.effort, 0);
+    }
+
+    // 100 = everyone carries the same share of the assigned effort; 0 = one person carries it all.
+    // null when nothing is assigned yet.
+    function balanceScore(efforts) {
+      const n = efforts.length;
+      const total = efforts.reduce((a, b) => a + b, 0);
+      if (!total || n < 2) return null;
+      const even = 1 / n;
+      const spread = efforts.reduce((sum, e) => sum + Math.abs(e / total - even), 0);
+      return Math.round(clamp(100 * (1 - spread / (2 * (1 - even))), 0, 100));
+    }
+
+    // The dark circle slides off the sun as the score drops
+    const BALANCE_MAX_SHIFT = 12;     // px (in the icon's 26x16 box) at a score of 0
+    function updateBalance(score) {
+      els.balance.hidden = false;
+      els.balanceScore.textContent = score === null ? "—" : String(score);
+      const shift = score === null ? BALANCE_MAX_SHIFT : (1 - score / 100) * BALANCE_MAX_SHIFT;
+      els.balanceMoon.style.transform = "translateX(" + shift.toFixed(2) + "px)";
+      els.balanceMoon.style.opacity = score === null ? "0.55" : "1";
+      els.balance.setAttribute("aria-label", "Balance " + (score === null ? "not measured yet" : score + " out of 100"));
+    }
+
+    // Tap (touch) toggles the tooltip; hover and keyboard focus show it via CSS
+    els.balance.addEventListener("click", (e) => {
+      e.stopPropagation();
+      els.balance.classList.toggle("is-open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!els.balance.contains(e.target)) els.balance.classList.remove("is-open");
+    });
+    els.balance.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") els.balance.classList.remove("is-open");
+    });
 
     function findTask(id) {
       return project ? project.tasks.find((t) => t.id === id) : null;
@@ -1793,8 +2020,33 @@
       const text = document.createElement("span");
       text.className = "task-chip__text";
       text.textContent = task.text;
-      chip.appendChild(text);
+      chip.append(text, makeEffort(task, !ghost));
+      if (!ghost && flying.has(task.id)) chip.classList.add("is-flying");
       return chip;
+    }
+
+    // 1-3 dots. Interactive = a button that cycles the size; otherwise just dots.
+    function makeEffort(task, interactive) {
+      const el = document.createElement(interactive ? "button" : "span");
+      el.className = "effort";
+      for (let i = 0; i < task.effort; i++) el.appendChild(document.createElement("i"));
+      if (interactive) {
+        el.type = "button";
+        el.title = "Effort: " + EFFORT_NAMES[task.effort] + " (click to change)";
+        el.setAttribute("aria-label", "Effort " + EFFORT_NAMES[task.effort] + " for " + task.text + ". Change size");
+      } else {
+        el.setAttribute("aria-hidden", "true");
+      }
+      return el;
+    }
+
+    // Small -> Medium -> Large -> Small
+    function cycleEffort(button) {
+      const row = button.closest("[data-task-id]");
+      const task = row && findTask(row.dataset.taskId);
+      if (!task) return;
+      task.effort = task.effort % 3 + 1;
+      commitTasks({ id: task.id, part: "effort" });
     }
 
     function makeCrewTask(task, personName) {
@@ -1820,7 +2072,7 @@
       undo.title = "Unassign";
       undo.setAttribute("aria-label", "Unassign " + task.text + " from " + personName);
 
-      li.append(label, undo);
+      li.append(label, makeEffort(task, true), undo);
       return li;
     }
 
@@ -1836,6 +2088,7 @@
       const floating = tasks.filter((t) => t.assignee === null);
       floating.forEach((t) => els.chips.appendChild(makeChip(t)));
       els.allHome.hidden = !(tasks.length > 0 && floating.length === 0);
+      updateDivideButton(floating.length);
 
       // The crew
       els.crew.innerHTML = "";
@@ -1913,7 +2166,9 @@
 
       if (focus) {
         const row = els.tasks.querySelector('[data-task-id="' + focus.id + '"]');
-        const target = row && (focus.part === "check" ? row.querySelector(".crew-task__check") : null);
+        const target = row && (
+          focus.part === "check" ? row.querySelector(".crew-task__check") :
+          focus.part === "effort" ? row.querySelector(".effort") : null);
         if (target) target.focus({ preventScroll: true });
       }
       justMovedId = null;
@@ -1925,7 +2180,7 @@
       if (!project) return;
       const text = els.taskInput.value.trim();
       if (!text) { els.taskInput.focus(); return; }
-      const task = { id: makeTaskId(), text: text.slice(0, 80), assignee: null, done: false };
+      const task = { id: makeTaskId(), text: text.slice(0, 80), assignee: null, done: false, effort: EFFORT_DEFAULT };
       project.tasks.push(task);
       justMovedId = task.id;
       els.taskInput.value = "";
@@ -1945,7 +2200,14 @@
       commitTasks({ id: task.id, part: "check" });
     });
 
+    els.chips.addEventListener("click", (e) => {
+      const dots = e.target.closest(".effort");
+      if (dots) cycleEffort(dots);
+    });
+
     els.crew.addEventListener("click", (e) => {
+      const dots = e.target.closest(".effort");
+      if (dots) { cycleEffort(dots); return; }
       const undo = e.target.closest(".crew-task__unassign");
       if (!undo) return;
       const task = findTask(undo.closest(".crew-task").dataset.taskId);
@@ -1954,6 +2216,122 @@
       task.done = false;
       justMovedId = task.id;
       commitTasks();
+    });
+
+    /* ---- Divide evenly ----
+       Biggest tasks first; each goes to whoever has the least effort so far
+       (ties: fewer tasks, then the earlier person). */
+    const flying = new Set();        // task ids whose chip is mid-flight
+    let dividing = false;
+
+    function planDivide() {
+      const load = project.people.map((_, i) => {
+        const mine = project.tasks.filter((t) => t.assignee === i);
+        return { effort: sumEffort(mine), count: mine.length };
+      });
+      const floating = project.tasks
+        .map((t, order) => ({ t: t, order: order }))
+        .filter((x) => x.t.assignee === null)
+        .sort((a, b) => b.t.effort - a.t.effort || a.order - b.order)
+        .map((x) => x.t);
+      return floating.map((task) => {
+        let best = 0;
+        for (let i = 1; i < load.length; i++) {
+          const a = load[i], b = load[best];
+          if (a.effort < b.effort || (a.effort === b.effort && a.count < b.count)) best = i;
+        }
+        load[best].effort += task.effort;
+        load[best].count += 1;
+        return { id: task.id, person: best };
+      });
+    }
+
+    function updateDivideButton(floatingCount) {
+      const empty = floatingCount === 0;
+      els.divide.classList.toggle("is-empty", empty);
+      if (!empty) els.divide.classList.remove("is-hinting");
+      els.divide.setAttribute("aria-disabled", empty || dividing ? "true" : "false");
+      els.divide.setAttribute("aria-label", empty ? "Divide evenly: nothing to divide" : "Divide " + floatingCount + " floating tasks evenly");
+    }
+
+    function landTask(step) {
+      flying.delete(step.id);
+      const task = findTask(step.id);
+      if (!task || task.assignee !== null) return;   // moved by hand meanwhile
+      task.assignee = step.person;
+      task.done = false;
+      justMovedId = task.id;
+      commitTasks();
+    }
+
+    // Fly a copy of the chip to its planet (or to the crew card if the sky is out of view)
+    function flyChip(step, done) {
+      const task = findTask(step.id);
+      const chip = els.chips.querySelector('[data-task-id="' + step.id + '"]');
+      if (!task || !chip || task.assignee !== null) { done(); return; }
+      const from = chip.getBoundingClientRect();
+      let to = sky.planetPoint(step.person);
+      const vh = window.innerHeight, vw = window.innerWidth;
+      if (!to || to.y < 0 || to.y > vh || to.x < 0 || to.x > vw) {
+        const card = els.crew.querySelector('[data-person="' + step.person + '"]');
+        const r = card ? card.getBoundingClientRect() : from;
+        to = { x: r.left + r.width / 2, y: r.top + 24 };
+      }
+
+      const flyer = makeChip(task, true);
+      flyer.classList.remove("is-ghost");
+      flyer.classList.add("is-flyer");
+      flyer.style.width = from.width + "px";
+      document.body.appendChild(flyer);
+      flying.add(step.id);
+      chip.classList.add("is-flying");
+
+      const dx = to.x - (from.left + from.width / 2);
+      const dy = to.y - (from.top + from.height / 2);
+      const start = "translate3d(" + from.left + "px," + from.top + "px,0)";
+      const mid = "translate3d(" + (from.left + dx * 0.5) + "px," + (from.top + dy * 0.5 - 30) + "px,0) scale(0.8) rotate(-4deg)";
+      const end = "translate3d(" + (from.left + dx) + "px," + (from.top + dy) + "px,0) scale(0.2)";
+      const anim = flyer.animate(
+        [
+          { transform: start, opacity: 1, offset: 0 },
+          { transform: mid, opacity: 1, offset: 0.55 },
+          { transform: end, opacity: 0, offset: 1 }
+        ],
+        { duration: DIVIDE_FLIGHT, easing: "cubic-bezier(0.45, 0, 0.25, 1)", fill: "forwards" }
+      );
+      anim.onfinish = () => { flyer.remove(); done(); };
+      anim.oncancel = () => { flyer.remove(); done(); };
+    }
+
+    els.divide.addEventListener("click", () => {
+      if (!project || dividing) return;
+      const plan = planDivide();
+      if (!plan.length) {
+        // touch screens have no hover: tapping shows the hint briefly
+        els.divide.classList.add("is-hinting");
+        clearTimeout(els.divide._hintTimer);
+        els.divide._hintTimer = setTimeout(() => els.divide.classList.remove("is-hinting"), 1600);
+        return;
+      }
+      if (prefersReducedMotion() || typeof Element.prototype.animate !== "function") {
+        plan.forEach((step) => {
+          const task = findTask(step.id);
+          if (task && task.assignee === null) { task.assignee = step.person; task.done = false; }
+        });
+        commitTasks();
+        return;
+      }
+      dividing = true;
+      let left = plan.length;
+      const finish = () => {
+        if (--left > 0) return;
+        dividing = false;
+        updateDivideButton(project.tasks.filter((t) => t.assignee === null).length);
+      };
+      updateDivideButton(plan.length);
+      plan.forEach((step, k) => {
+        setTimeout(() => flyChip(step, () => { landTask(step); finish(); }), k * DIVIDE_STAGGER);
+      });
     });
 
     /* ---- Drag and drop (pointer events: mouse, pen and touch) ---- */
