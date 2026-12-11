@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit</title>
+  <meta name="description" content="Orbit: see your group project as a solar system. The deadline is the sun, and every person is a planet.">
+  <meta name="theme-color" content="#0F0B24">
+
+  <!-- Fonts: Instrument Serif (headings), Inter (body), Space Mono (numbers + labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       1. DESIGN TOKENS
+       Change colors, fonts and the glass panel style here.
+       ========================================================= */
+    :root {
+      --sky: #0F0B24;
+      --sun: #FFD9A0;
+      --text: #EDE8FF;
+      --muted: #8d86b3;
+
+      --glass-bg: rgba(255, 255, 255, 0.035);
+      --glass-border: rgba(190, 180, 255, 0.12);
+      --radius: 14px;
+
+      --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);   /* soft "ease out" used everywhere */
+      --dur: 420ms;
+
+      --error: #F4A6C0;                        /* soft pink, never harsh red */
+    }
+
+    /* =========================================================
+       2. BASE / RESET
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(156, 140, 255, 0.08), transparent 70%),
+        var(--sky);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      line-height: 1.1;
+      margin: 0;
+      letter-spacing: 0.005em;
+    }
+
+    button, input { font: inherit; color: inherit; }
+
+    :focus-visible {
+      outline: 2px solid rgba(156, 140, 255, 0.7);
+      outline-offset: 2px;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       3. PAGE LAYOUT + SECTIONS
+       ========================================================= */
+    .page {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      padding: 72px 0 24px;
+    }
+    .section:first-child { padding-top: 88px; }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .section h2 {
+      font-size: clamp(36px, 7vw, 56px);
+      margin-bottom: 18px;
+    }
+
+    .prose {
+      max-width: 620px;
+      margin: 0;
+      color: rgba(237, 232, 255, 0.82);
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    .footer {
+      max-width: 1040px;
+      margin: 72px auto 0;
+      padding: 28px 20px 48px;
+      border-top: 1px solid var(--glass-border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    /* =========================================================
+       4. GLASS PANEL + BUTTONS + INPUTS
+       ========================================================= */
+    .panel {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition:
+        background-color var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        opacity var(--dur) var(--ease),
+        transform var(--dur) var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(190, 180, 255, 0.24); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn:disabled:hover { background: rgba(255, 255, 255, 0.04); border-color: var(--glass-border); }
+
+    .btn--primary {
+      background: var(--sun);
+      border-color: var(--sun);
+      color: #1a1433;
+      font-weight: 600;
+      box-shadow: 0 0 0 0 rgba(255, 217, 160, 0);
+    }
+    .btn--primary:hover {
+      background: #ffe3b8;
+      border-color: #ffe3b8;
+      box-shadow: 0 0 28px rgba(255, 217, 160, 0.25);
+    }
+
+    .btn--ghost { background: transparent; }
+
+    .btn--small {
+      padding: 7px 13px;
+      font-size: 12px;
+    }
+
+    .field { display: grid; gap: 8px; }
+
+    .label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input {
+      width: 100%;
+      min-width: 0;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 15px;
+      color-scheme: dark;                 /* dark native date picker */
+      transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+    .input::placeholder { color: rgba(141, 134, 179, 0.7); }
+    .input:hover { border-color: rgba(190, 180, 255, 0.22); }
+    .input:focus {
+      outline: none;
+      border-color: rgba(156, 140, 255, 0.55);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 3px rgba(156, 140, 255, 0.12);
+    }
+    .input[aria-invalid="true"] { border-color: rgba(244, 166, 192, 0.6); }
+
+    /* =========================================================
+       5. THE APP: SETUP PANEL
+       Opens and closes with a smooth height + fade transition.
+       ========================================================= */
+    .app { display: grid; gap: 16px; margin-top: 8px; }
+
+    .setup-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition:
+        grid-template-rows 560ms var(--ease),
+        opacity 420ms var(--ease),
+        transform 560ms var(--ease);
+    }
+    .setup-wrap.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: none;
+    }
+    .setup-wrap > .setup-inner { overflow: hidden; min-height: 0; }
+    /* when closed, keep it out of the tab order */
+    .setup-wrap:not(.is-open) { visibility: hidden; transition-property: grid-template-rows, opacity, transform, visibility; transition-delay: 0s, 0s, 0s, 560ms; }
+
+    .setup {
+      padding: 24px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .setup__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .setup__head h3 { font-size: 28px; }
+
+    .setup__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .people__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .people { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+    .person {
+      display: grid;
+      grid-template-columns: 14px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      animation: row-in 420ms var(--ease) both;
+    }
+    @keyframes row-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .person__dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .person__remove {
+      appearance: none;
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+    }
+    .person__remove:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, 0.05); border-color: var(--glass-border); }
+    .person__remove:disabled { opacity: 0.25; cursor: not-allowed; }
+    .person__remove svg { width: 12px; height: 12px; }
+
+    .setup__foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .setup__actions { display: flex; gap: 10px; margin-left: auto; }
+
+    .form-error {
+      margin: 0;
+      min-height: 1.4em;
+      font-size: 13px;
+      color: var(--error);
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+    .form-error.is-visible { opacity: 1; }
+
+    @media (min-width: 640px) {
+      .setup { padding: 28px; }
+      .setup__grid { grid-template-columns: 1.4fr 1fr; }
+    }
+
+    /* =========================================================
+       6. THE APP: SKY
+       ========================================================= */
+    .sky {
+      position: relative;
+      height: 340px;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 70% at 50% 50%, rgba(255, 217, 160, 0.045), transparent 70%),
+        linear-gradient(180deg, rgba(10, 7, 26, 0.6), rgba(15, 11, 36, 0.2));
+      /* soft glass border from .panel */
+    }
+    @media (min-width: 900px)  { .sky { height: 460px; } }
+    @media (min-width: 1400px) { .sky { height: 540px; } }
+
+    .sky__canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity 900ms var(--ease);
+    }
+    .sky__canvas.is-ready { opacity: 1; }
+
+    .sky__title {
+      position: absolute;
+      top: 16px; left: 18px;
+      pointer-events: none;
+      max-width: 60%;
+    }
+    .sky__wordmark {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+    .sky__meta {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      transition: opacity var(--dur) var(--ease);
+    }
+    .sky__meta div {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sky__edit {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: rgba(15, 11, 36, 0.45);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .sky__edit[hidden] { display: block; opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .sky__empty {
+      position: absolute;
+      left: 0; right: 0; bottom: 18px;
+      margin: 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      pointer-events: none;
+      transition: opacity 600ms var(--ease);
+    }
+    .sky__empty.is-hidden { opacity: 0; }
+
+    @media (min-width: 900px) {
+      .sky__title { top: 22px; left: 26px; }
+      .sky__wordmark { font-size: 36px; }
+      .sky__meta { font-size: 13px; }
+      .sky__edit { top: 20px; right: 20px; }
+    }
+
+    /* =========================================================
+       7. REDUCED MOTION
+       (The JS also slows the orbits and stops twinkle/parallax.)
+       ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+        transition-delay: 0s !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page">
+
+    <!-- =====================================================
+         SECTION 1: THE PROBLEM
+         ===================================================== -->
+    <section class="section" id="problem" aria-labelledby="problem-title">
+      <p class="kicker">01</p>
+      <h2 id="problem-title">The problem</h2>
+      <p class="prose"><!-- WRITE YOUR OWN 3 LINES HERE --></p>
+    </section>
+
+    <!-- =====================================================
+         SECTION 2: THE SOLUTION (the Orbit app lives here)
+         ===================================================== -->
+    <section class="section" id="solution" aria-labelledby="solution-title">
+      <p class="kicker">02</p>
+      <h2 id="solution-title">The solution</h2>
+
+      <div class="app">
+
+        <!-- ---------- Setup panel ---------- -->
+        <div class="setup-wrap" id="setup-wrap">
+          <div class="setup-inner">
+            <form class="panel setup" id="setup-form" novalidate>
+              <div class="setup__head">
+                <h3 id="setup-title">Set up your project</h3>
+              </div>
+
+              <div class="setup__grid">
+                <label class="field">
+                  <span class="label">Project name</span>
+                  <input class="input" id="project-name" type="text" maxlength="60" placeholder="e.g. Marketing case study" autocomplete="off">
+                </label>
+                <label class="field">
+                  <span class="label">Deadline</span>
+                  <input class="input" id="project-deadline" type="date">
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="people__head">
+                  <span class="label" id="people-label">People</span>
+                  <span class="count" id="people-count">2 / 8</span>
+                </div>
+                <ul class="people" id="people-list" aria-labelledby="people-label"></ul>
+              </div>
+
+              <div class="setup__foot">
+                <button type="button" class="btn btn--ghost btn--small" id="add-person">Add person</button>
+                <div class="setup__actions">
+                  <button type="button" class="btn btn--ghost" id="cancel-edit" hidden>Cancel</button>
+                  <button type="submit" class="btn btn--primary" id="start-btn">Start</button>
+                </div>
+              </div>
+
+              <p class="form-error" id="form-error" role="alert" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+
+        <!-- ---------- Sky ---------- -->
+        <div class="panel sky" id="sky">
+          <canvas class="sky__canvas" id="sky-canvas" aria-hidden="true"></canvas>
+
+          <div class="sky__title">
+            <div class="sky__wordmark">orbit</div>
+            <div class="sky__meta">
+              <div id="sky-project">no project yet</div>
+              <div id="sky-due"></div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
+
+          <p class="sky__empty" id="sky-empty">Your group will orbit here</p>
+
+          <!-- Screen-reader summary of what the sky shows -->
+          <p class="visually-hidden" id="sky-summary" aria-live="polite"></p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SECTION 3: DID IT WORK?
+         ===================================================== -->
+    <section class="section" id="did-it-work" aria-labelledby="result-title">
+      <p class="kicker">03</p>
+      <h2 id="result-title">Did it work?</h2>
+      <p class="prose"><!-- WRITE IN YOUR OWN WORDS --></p>
+    </section>
+
+  </main>
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+  <footer class="footer">Made by [MY NAME]</footer>
+
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =========================================================
+       1. CONFIG
+       ========================================================= */
+    const STORAGE_KEY = "orbit:project:v1";
+    const MIN_PEOPLE = 2;
+    const MAX_PEOPLE = 8;
+
+    // Planet colors, in order (people 1-4, then 5-8)
+    const PLANET_COLORS = [
+      "#F4A6C0", "#9C8CFF", "#6BD3C8", "#FFCF70",
+      "#F7B58B", "#A8D8FF", "#C9E68B", "#E3B5FF"
+    ];
+
+    // Which of the 3 orbit rings each person sits on (0 = inner, 2 = outer).
+    // Spread so the outer, longer rings hold more people.
+    const RING_FOR_PERSON = [0, 1, 2, 1, 2, 0, 2, 1];
+
+    // Base angular speed per ring, in radians per second (inner is fastest)
+    const RING_SPEED = [0.30, 0.20, 0.14];
+
+    // How much reduced-motion slows the orbits (0 would stop them completely)
+    const REDUCED_MOTION_SPEED = 0.08;
+
+
+    /* =========================================================
+       2. SMALL HELPERS
+       ========================================================= */
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const rand = (a, b) => a + Math.random() * (b - a);
+
+    function hexToRgb(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function rgba(hex, a) {
+      const c = hexToRgb(hex);
+      return "rgba(" + c.r + "," + c.g + "," + c.b + "," + a + ")";
+    }
+
+    // "2026-12-18" -> Date at local midnight (avoids time-zone shifts)
+    function parseDate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    // "2026-12-18" -> "Friday, December 18"
+    function formatDue(iso) {
+      return parseDate(iso).toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric"
+      });
+    }
+
+    function truncate(str, max) {
+      return str.length > max ? str.slice(0, max - 1).trimEnd() + "…" : str;
+    }
+
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const prefersReducedMotion = () => reducedMotionQuery.matches;
+
+
+    /* =========================================================
+       3. STORAGE (localStorage)
+       Project shape: { name: string, deadline: "YYYY-MM-DD", people: string[] }
+       ========================================================= */
+    function loadProject() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const p = JSON.parse(raw);
+        if (!p || typeof p.name !== "string") return null;
+        if (typeof p.deadline !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(p.deadline)) return null;
+        if (!Array.isArray(p.people)) return null;
+        const people = p.people
+          .filter((s) => typeof s === "string" && s.trim())
+          .map((s) => s.trim())
+          .slice(0, MAX_PEOPLE);
+        if (people.length < MIN_PEOPLE) return null;
+        return { name: p.name, deadline: p.deadline, people: people };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveProject(project) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+      } catch (e) {
+        /* storage full or blocked: the app still works for this visit */
+      }
+    }
+
+
+    /* =========================================================
+       4. SKY RENDERER (canvas)
+       Starfield (2 parallax layers), orbit rings, sun, planets.
+       ========================================================= */
+    function createSky(container, canvas) {
+      const ctx = canvas.getContext("2d");
+
+      let width = 0, height = 0, dpr = 1;
+      let layout = null;            // ring sizes, sun size, center
+      let backStars = [], frontStars = [];
+      let planets = [];
+
+      // Parallax: target follows the mouse, current eases toward it
+      const PARALLAX_BACK = 7;      // px of travel for the back layer
+      const PARALLAX_FRONT = 20;    // px of travel for the front layer
+      const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+
+      let simTime = 0;              // orbit clock (seconds); slowed by reduced motion
+      let realTime = 0;             // wall clock for twinkle + intro
+      let lastFrame = 0;
+      let rafId = 0;
+      let visible = true;
+
+      /* ---- Layout: rings scale with the sky's size ---- */
+      function computeLayout() {
+        const cx = width / 2;
+        const cy = height / 2;
+        const maxRx = width / 2 - 34;
+        const maxRy = height / 2 - 34;           // room for name labels
+        const fractions = [0.38, 0.66, 0.94];
+        const flatness = width < 600 ? 0.78 : 0.62;   // rounder ellipses on narrow phones
+        const rings = fractions.map((f) => {
+          const rx = Math.min(maxRx, maxRy * 2.6) * f;
+          const ry = Math.min(maxRy * f, rx * flatness);
+          return { rx: rx, ry: ry };
+        });
+        const sunR = clamp(rings[0].ry * 0.5, 14, 30);
+        const planetR = clamp(width / 110, 6, 9);
+        layout = { cx: cx, cy: cy, rings: rings, sunR: sunR, planetR: planetR };
+      }
+
+      /* ---- Stars: regenerated whenever the sky is resized ---- */
+      function makeStars(count, margin, opts) {
+        const stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: rand(-margin, width + margin),
+            y: rand(-margin, height + margin),
+            r: rand(opts.rMin, opts.rMax),
+            a: rand(opts.aMin, opts.aMax),
+            speed: rand(0.4, 1.4),       // twinkle speed
+            phase: rand(0, Math.PI * 2),
+            tint: opts.tints[Math.floor(Math.random() * opts.tints.length)]
+          });
+        }
+        return stars;
+      }
+
+      function generateStars() {
+        const area = width * height;
+        backStars = makeStars(Math.round(area / 1900), PARALLAX_BACK + 4, {
+          rMin: 0.35, rMax: 0.85, aMin: 0.2, aMax: 0.55,
+          tints: ["#EDE8FF", "#EDE8FF", "#C9C2F0"]
+        });
+        frontStars = makeStars(Math.round(area / 9000), PARALLAX_FRONT + 4, {
+          rMin: 0.8, rMax: 1.5, aMin: 0.45, aMax: 0.9,
+          tints: ["#EDE8FF", "#EDE8FF", "#FFE9CC", "#D9D2FF"]
+        });
+      }
+
+      /* ---- Planets: one per person ---- */
+      function setPeople(names) {
+        // Count how many people share each ring, so we can space them evenly
+        const ringCounts = [0, 0, 0];
+        names.forEach((_, i) => { ringCounts[RING_FOR_PERSON[i]]++; });
+        const ringSeen = [0, 0, 0];
+
+        planets = names.map((name, i) => {
+          const ring = RING_FOR_PERSON[i];
+          const k = ringSeen[ring]++;
+          return {
+            name: truncate(name, 16),
+            color: PLANET_COLORS[i],
+            ring: ring,
+            // evenly spaced on the ring, each ring rotated a little
+            phase: (k / ringCounts[ring]) * Math.PI * 2 + ring * 1.1 + 0.4,
+            // slightly different speed for each person
+            speed: RING_SPEED[ring] * (1 + ((i * 37) % 9 - 4) * 0.018),
+            appearAt: realTime + 0.15 + i * 0.12   // staggered fade-in
+          };
+        });
+      }
+
+      /* ---- Drawing: stars ---- */
+      function drawStars(stars, offsetX, offsetY, twinkle) {
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          let a = s.a;
+          if (twinkle) a *= 0.55 + 0.45 * Math.sin(realTime * s.speed + s.phase);
+          if (a <= 0.02) continue;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = s.tint;
+          ctx.beginPath();
+          ctx.arc(s.x + offsetX, s.y + offsetY, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      /* ---- Drawing: orbit rings ---- */
+      function drawRings() {
+        const L = layout;
+        ctx.lineWidth = 1;
+        L.rings.forEach((ring, i) => {
+          ctx.strokeStyle = "rgba(190,180,255," + (0.13 - i * 0.025) + ")";
+          ctx.beginPath();
+          ctx.ellipse(L.cx, L.cy, ring.rx, ring.ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
+
+      /* ---- Drawing: sun (the deadline) ---- */
+      function drawSun(pulse) {
+        const L = layout;
+        const r = L.sunR;
+
+        // outer glow
+        const glowR = r * (3.4 + pulse * 0.25);
+        const glow = ctx.createRadialGradient(L.cx, L.cy, r * 0.6, L.cx, L.cy, glowR);
+        glow.addColorStop(0, "rgba(255,217,160,0.32)");
+        glow.addColorStop(0.45, "rgba(255,217,160,0.08)");
+        glow.addColorStop(1, "rgba(255,217,160,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(L.cx, L.cy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // body
+        const body = ctx.createRadialGradient(L.cx - r * 0.3, L.cy - r * 0.3, r * 0.1, L.cx, L.cy, r);
+        body.addColorStop(0, "#FFF4E3");
+        body.addColorStop(0.55, "#FFD9A0");
+        body.addColorStop(1, "#F3C285");
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.arc(L.cx, L.cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* ---- Drawing: one planet + its name ---- */
+      function drawPlanet(p) {
+        const L = layout;
+        const ring = L.rings[p.ring];
+        const angle = p.phase + simTime * p.speed;
+        const x = L.cx + Math.cos(angle) * ring.rx;
+        const y = L.cy + Math.sin(angle) * ring.ry;
+
+        // slight depth: planets at the back (top) are a touch smaller
+        const depth = (Math.sin(angle) + 1) / 2;        // 0 = back, 1 = front
+        const appear = easeOutCubic(clamp((realTime - p.appearAt) / 0.9, 0, 1));
+        if (appear <= 0) return;
+        const r = L.planetR * (0.86 + 0.14 * depth) * (0.6 + 0.4 * appear);
+
+        ctx.globalAlpha = appear;
+
+        // soft glow
+        const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 2.8);
+        glow.addColorStop(0, rgba(p.color, 0.35));
+        glow.addColorStop(1, rgba(p.color, 0));
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // body
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // lit side faces the sun, far side falls into soft shadow
+        const dx = L.cx - x, dy = L.cy - y;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len, uy = dy / len;
+        const shade = ctx.createLinearGradient(x + ux * r, y + uy * r, x - ux * r, y - uy * r);
+        shade.addColorStop(0, "rgba(255,255,255,0.28)");
+        shade.addColorStop(0.45, "rgba(255,255,255,0)");
+        shade.addColorStop(1, "rgba(15,11,36,0.42)");
+        ctx.fillStyle = shade;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // name label
+        ctx.globalAlpha = appear * (0.7 + 0.25 * depth);
+        ctx.fillStyle = "#EDE8FF";
+        ctx.font = "500 11px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(p.name, x, y + L.planetR + 7);
+
+        ctx.globalAlpha = 1;
+      }
+
+      /* ---- One frame ---- */
+      function render() {
+        const reduced = prefersReducedMotion();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        // Stars (parallax offsets)
+        drawStars(backStars, -pointer.x * PARALLAX_BACK, -pointer.y * PARALLAX_BACK, !reduced);
+        drawStars(frontStars, -pointer.x * PARALLAX_FRONT, -pointer.y * PARALLAX_FRONT, !reduced);
+
+        drawRings();
+
+        // Planets behind the sun first, then sun, then planets in front
+        const behind = [], front = [];
+        planets.forEach((p) => {
+          const angle = p.phase + simTime * p.speed;
+          (Math.sin(angle) < 0 ? behind : front).push(p);
+        });
+        behind.forEach(drawPlanet);
+        drawSun(reduced ? 0 : Math.sin(realTime * 0.8) * 0.5 + 0.5);
+        front.forEach(drawPlanet);
+      }
+
+      /* ---- Animation loop ---- */
+      function tick(now) {
+        rafId = 0;
+        const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
+        lastFrame = now;
+
+        const reduced = prefersReducedMotion();
+        realTime += dt;
+        simTime += dt * (reduced ? REDUCED_MOTION_SPEED : 1);
+
+        // ease the parallax toward the pointer (frame-rate independent)
+        if (reduced) { pointer.tx = 0; pointer.ty = 0; }
+        const k = 1 - Math.exp(-dt * 4);
+        pointer.x += (pointer.tx - pointer.x) * k;
+        pointer.y += (pointer.ty - pointer.y) * k;
+
+        render();
+        if (visible) rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (!rafId) {
+          lastFrame = 0;
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+      function stop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+
+      /* ---- Resize: keep the canvas crisp on any screen ---- */
+      function resize() {
+        const rect = container.getBoundingClientRect();
+        width = Math.max(1, Math.round(rect.width));
+        height = Math.max(1, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        computeLayout();
+        generateStars();
+        render();
+      }
+
+      /* ---- Events ---- */
+      container.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        const rect = container.getBoundingClientRect();
+        pointer.tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+        pointer.ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      });
+      container.addEventListener("pointerleave", () => {
+        pointer.tx = 0;
+        pointer.ty = 0;
+      });
+
+      new ResizeObserver(resize).observe(container);
+
+      // Pause the loop when the sky is scrolled out of view (saves battery)
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver((entries) => {
+          visible = entries[0].isIntersecting;
+          if (visible) start(); else stop();
+        }).observe(container);
+      }
+
+      // Redraw once web fonts arrive so labels use Inter
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render);
+      }
+
+      resize();
+      start();
+      requestAnimationFrame(() => canvas.classList.add("is-ready"));
+
+      return { setPeople: setPeople };
+    }
+
+
+    /* =========================================================
+       5. APP STATE + UI
+       ========================================================= */
+    const els = {
+      setupWrap: $("setup-wrap"),
+      form: $("setup-form"),
+      setupTitle: $("setup-title"),
+      name: $("project-name"),
+      deadline: $("project-deadline"),
+      peopleList: $("people-list"),
+      peopleCount: $("people-count"),
+      addPerson: $("add-person"),
+      cancel: $("cancel-edit"),
+      start: $("start-btn"),
+      error: $("form-error"),
+      sky: $("sky"),
+      canvas: $("sky-canvas"),
+      skyProject: $("sky-project"),
+      skyDue: $("sky-due"),
+      skyEmpty: $("sky-empty"),
+      skySummary: $("sky-summary"),
+      edit: $("edit-btn")
+    };
+
+    let project = loadProject();     // the saved project (or null)
+    let draftPeople = [];            // names being edited in the setup panel
+
+    const sky = createSky(els.sky, els.canvas);
+
+
+    /* ---- Setup panel: people list ---- */
+    const REMOVE_ICON =
+      '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+    function renderPeople(focusIndex) {
+      els.peopleList.innerHTML = "";
+      draftPeople.forEach((name, i) => {
+        const li = document.createElement("li");
+        li.className = "person";
+
+        const dot = document.createElement("span");
+        dot.className = "person__dot";
+        dot.style.background = PLANET_COLORS[i];
+        dot.style.color = rgba(PLANET_COLORS[i], 0.5);
+
+        const input = document.createElement("input");
+        input.className = "input";
+        input.type = "text";
+        input.maxLength = 40;
+        input.placeholder = "Person " + (i + 1);
+        input.value = name;
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", "Person " + (i + 1) + " name");
+        input.addEventListener("input", () => {
+          draftPeople[i] = input.value;
+          clearError();
+        });
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "person__remove";
+        remove.innerHTML = REMOVE_ICON;
+        remove.setAttribute("aria-label", "Remove person " + (i + 1));
+        remove.disabled = draftPeople.length <= MIN_PEOPLE;
+        remove.addEventListener("click", () => {
+          draftPeople.splice(i, 1);
+          renderPeople(Math.min(i, draftPeople.length - 1));
+        });
+
+        li.append(dot, input, remove);
+        els.peopleList.appendChild(li);
+      });
+
+      els.peopleCount.textContent = draftPeople.length + " / " + MAX_PEOPLE;
+      els.addPerson.disabled = draftPeople.length >= MAX_PEOPLE;
+
+      if (typeof focusIndex === "number") {
+        const inputs = els.peopleList.querySelectorAll("input");
+        if (inputs[focusIndex]) inputs[focusIndex].focus();
+      }
+    }
+
+    /* ---- Setup panel: open / close ---- */
+    function openSetup() {
+      const editing = !!project;
+      els.name.value = editing ? project.name : "";
+      els.deadline.value = editing ? project.deadline : "";
+      draftPeople = editing ? project.people.slice() : ["", ""];
+      els.setupTitle.textContent = editing ? "Edit project" : "Set up your project";
+      els.start.textContent = editing ? "Save" : "Start";
+      els.cancel.hidden = !editing;
+      els.edit.hidden = true;
+      clearError();
+      renderPeople();
+      els.setupWrap.classList.add("is-open");
+      if (editing) {
+        els.setupWrap.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+      }
+    }
+
+    function closeSetup() {
+      els.setupWrap.classList.remove("is-open");
+      els.edit.hidden = !project;
+    }
+
+    /* ---- Validation ---- */
+    function showError(msg, field) {
+      els.error.textContent = msg;
+      els.error.classList.add("is-visible");
+      if (field) {
+        field.setAttribute("aria-invalid", "true");
+        field.focus();
+      }
+    }
+    function clearError() {
+      els.error.classList.remove("is-visible");
+      [els.name, els.deadline].forEach((f) => f.removeAttribute("aria-invalid"));
+    }
+
+    function readForm() {
+      const name = els.name.value.trim();
+      const deadline = els.deadline.value;
+      const people = draftPeople.map((s) => s.trim()).filter(Boolean);
+
+      if (!name) { showError("Give your project a name.", els.name); return null; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) { showError("Pick a deadline date.", els.deadline); return null; }
+      if (people.length < MIN_PEOPLE) {
+        showError("Add at least " + MIN_PEOPLE + " people.");
+        const empty = els.peopleList.querySelector("input:placeholder-shown");
+        if (empty) empty.focus();
+        return null;
+      }
+      return { name: name, deadline: deadline, people: people.slice(0, MAX_PEOPLE) };
+    }
+
+    /* ---- Push the project into the sky + header text ---- */
+    function applyProject() {
+      if (project) {
+        els.skyProject.textContent = project.name;
+        els.skyDue.textContent = "due " + formatDue(project.deadline);
+        els.skyEmpty.classList.add("is-hidden");
+        els.skySummary.textContent =
+          project.name + ", due " + formatDue(project.deadline) + ". " +
+          project.people.length + " people orbiting: " + project.people.join(", ") + ".";
+        sky.setPeople(project.people);
+      } else {
+        els.skyProject.textContent = "no project yet";
+        els.skyDue.textContent = "";
+        els.skyEmpty.classList.remove("is-hidden");
+        els.skySummary.textContent = "";
+        sky.setPeople([]);
+      }
+    }
+
+    /* ---- Events ---- */
+    els.addPerson.addEventListener("click", () => {
+      if (draftPeople.length >= MAX_PEOPLE) return;
+      draftPeople.push("");
+      clearError();
+      renderPeople(draftPeople.length - 1);
+    });
+
+    els.form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const next = readForm();
+      if (!next) return;
+      project = next;
+      saveProject(project);
+      applyProject();
+      closeSetup();
+      els.edit.focus({ preventScroll: true });
+    });
+
+    els.cancel.addEventListener("click", () => {
+      closeSetup();
+      els.edit.focus({ preventScroll: true });
+    });
+
+    els.edit.addEventListener("click", openSetup);
+
+    els.name.addEventListener("input", clearError);
+    els.deadline.addEventListener("input", clearError);
+
+
+    /* =========================================================
+       6. START UP
+       ========================================================= */
+    applyProject();
+    if (project) {
+      closeSetup();          // show the saved sky straight away
+    } else {
+      openSetup();           // first visit: show the setup panel
+    }
+  })();
+  </script>
+</body>
+</html>
