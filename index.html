@@ -637,6 +637,139 @@
     .task-add { display: flex; gap: 8px; }
     .task-add .btn { flex: none; }
 
+    /* Launch a project: quiet glass button + a panel that opens below it */
+    .launch-row { display: flex; }
+    .launch-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: rgba(237, 232, 255, 0.86);
+    }
+    .launch-open svg { width: 13px; height: 13px; flex: none; color: var(--sun); }
+    .launch-open[aria-expanded="true"] { border-color: rgba(255, 217, 160, 0.3); }
+
+    .launch-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      margin-top: 0;
+      transition:
+        grid-template-rows 520ms var(--ease),
+        opacity 380ms var(--ease),
+        transform 520ms var(--ease),
+        margin-top 520ms var(--ease);
+    }
+    .launch-wrap.is-open { grid-template-rows: 1fr; opacity: 1; transform: none; margin-top: 12px; }
+    .launch-wrap > .launch-inner { overflow: hidden; min-height: 0; }
+    .launch-wrap:not(.is-open) { visibility: hidden; transition-property: grid-template-rows, opacity, transform, margin-top, visibility; transition-delay: 0s, 0s, 0s, 0s, 520ms; }
+
+    .launch {
+      display: grid;
+      gap: 10px;
+      padding: 18px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .launch__title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 24px;
+      line-height: 1.1;
+    }
+    .launch__text {
+      display: block;
+      resize: vertical;
+      min-height: 150px;
+      max-height: 420px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .launch__note {
+      margin: -2px 0 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .launch__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      margin-top: 2px;
+    }
+    .launch__status { flex: 1 1 180px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .launch__actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+    .launch__cancel {
+      appearance: none;
+      border: 0;
+      padding: 4px 2px;
+      background: none;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: underline;
+      text-decoration-color: rgba(141, 134, 179, 0.4);
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+    }
+    .launch__cancel:hover { color: var(--text); text-decoration-color: rgba(237, 232, 255, 0.5); }
+    .launch__loading, .launch__error { display: inline-flex; align-items: center; gap: 10px; animation: row-in 420ms var(--ease) both; }
+    .launch__loading[hidden], .launch__error[hidden] { display: none; }
+
+    /* Loading: a pulsing sun with three small stars drifting around it */
+    .launch__sun {
+      position: relative;
+      flex: none;
+      width: 18px; height: 18px;
+    }
+    .launch__sun::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: var(--sun);
+      box-shadow: 0 0 10px rgba(255, 217, 160, 0.6);
+      animation: sun-pulse 1.6s ease-in-out infinite;
+    }
+    .launch__sun i {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 2px; height: 2px;
+      margin: -1px 0 0 -1px;
+      border-radius: 50%;
+      background: var(--text);
+      box-shadow: 0 0 4px rgba(237, 232, 255, 0.8);
+      animation: star-drift 2.4s linear infinite;
+    }
+    .launch__sun i:nth-child(2) { animation-delay: -0.8s; }
+    .launch__sun i:nth-child(3) { animation-delay: -1.6s; }
+    @keyframes sun-pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.75; }
+      50%      { transform: scale(1.1);  opacity: 1; }
+    }
+    @keyframes star-drift {
+      from { transform: rotate(0deg) translateX(9px) scale(1); opacity: 0.9; }
+      50%  { opacity: 0.35; }
+      to   { transform: rotate(360deg) translateX(9px) scale(1); opacity: 0.9; }
+    }
+
+    /* AI-suggested chips arrive one after another (delay set per chip in JS) */
+    .task-chip.is-launched { animation: launch-in 520ms var(--ease) both; }
+    @keyframes launch-in {
+      from { opacity: 0; transform: translateY(10px) scale(0.9); }
+      to   { opacity: 1; transform: none; }
+    }
+
     .task-chips {
       list-style: none;
       margin: 0;
@@ -987,6 +1120,39 @@
               <input class="input" id="task-input" type="text" maxlength="80" placeholder="e.g. Draft the intro" autocomplete="off" aria-label="New task">
               <button type="submit" class="btn" id="task-add">Add</button>
             </form>
+
+            <!-- Launch a project: AI-suggested tasks (POST /api/launch) -->
+            <div class="launch-box">
+              <div class="launch-row">
+                <button type="button" class="btn btn--small launch-open" id="launch-open" aria-expanded="false" aria-controls="launch-wrap">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2l1.35 4.1 4.15 1.2-4.15 1.25L8 11.9 6.65 7.75 2.5 6.5l4.15-1.2z" fill="currentColor"/><path d="M13 10.6l.5 1.4 1.3.4-1.3.45-.5 1.35-.45-1.35-1.35-.45 1.35-.4z" fill="currentColor" opacity="0.7"/></svg>
+                  Launch a project
+                </button>
+              </div>
+              <div class="launch-wrap" id="launch-wrap">
+                <div class="launch-inner">
+                  <form class="launch" id="launch-form" novalidate aria-labelledby="launch-title">
+                    <h4 class="launch__title" id="launch-title">Launch a project</h4>
+                    <textarea class="input launch__text" id="launch-text" rows="7" maxlength="20000" placeholder="Describe your project, or paste the assignment instructions and rubric." aria-labelledby="launch-title" aria-describedby="launch-note"></textarea>
+                    <p class="launch__note" id="launch-note">Your text is sent to Cloudflare's AI to suggest tasks.</p>
+                    <div class="launch__foot">
+                      <div class="launch__status" id="launch-status" aria-live="polite">
+                        <span class="launch__loading" id="launch-loading" hidden>
+                          <span class="launch__sun" aria-hidden="true"><i></i><i></i><i></i></span>
+                          Plotting your tasks…
+                        </span>
+                        <span class="launch__error" id="launch-error" hidden>Couldn't reach mission control. Try again, or add tasks by hand.</span>
+                      </div>
+                      <div class="launch__actions">
+                        <button type="button" class="launch__cancel" id="launch-cancel">Cancel</button>
+                        <button type="submit" class="btn btn--primary btn--small" id="launch-submit">Launch</button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
             <ul class="task-chips" id="task-chips" aria-label="Unassigned tasks"></ul>
             <p class="tasks__all-home" id="tasks-all-home" hidden>Every task has a home.</p>
           </section>
@@ -1734,6 +1900,14 @@
       taskForm: $("task-form"),
       taskInput: $("task-input"),
       chips: $("task-chips"),
+      launchOpen: $("launch-open"),
+      launchWrap: $("launch-wrap"),
+      launchForm: $("launch-form"),
+      launchText: $("launch-text"),
+      launchSubmit: $("launch-submit"),
+      launchCancel: $("launch-cancel"),
+      launchLoading: $("launch-loading"),
+      launchError: $("launch-error"),
       allHome: $("tasks-all-home"),
       crew: $("crew-grid")
     };
@@ -1931,6 +2105,7 @@
       '<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="#FFD9A0" d="M6 .7l1.6 3.3 3.6.5-2.6 2.5.6 3.6L6 8.9l-3.2 1.7.6-3.6L.8 4.5l3.6-.5z"/></svg>';
 
     let justMovedId = null;          // gently animate the task that just arrived somewhere
+    const launchDelays = new Map();  // AI-suggested task id -> animation delay (ms), for one render
     const lastPct = {};              // progress per person, so the bars can animate between renders
     const lastGhost = {};            // ghost state per person, so the crew dot can fade between renders
 
@@ -2022,6 +2197,10 @@
       text.textContent = task.text;
       chip.append(text, makeEffort(task, !ghost));
       if (!ghost && flying.has(task.id)) chip.classList.add("is-flying");
+      if (!ghost && launchDelays.has(task.id)) {
+        chip.classList.add("is-launched");
+        chip.style.animationDelay = launchDelays.get(task.id) + "ms";
+      }
       return chip;
     }
 
@@ -2172,6 +2351,7 @@
         if (target) target.focus({ preventScroll: true });
       }
       justMovedId = null;
+      launchDelays.clear();
     }
 
     /* ---- Add a task (button or Enter) ---- */
@@ -2217,6 +2397,119 @@
       justMovedId = task.id;
       commitTasks();
     });
+
+    /* ---- Launch a project ----
+       Sends the description (or assignment + rubric) to the Worker at /api/launch,
+       which asks Workers AI for 6-12 tasks. They arrive as floating chips. */
+    const LAUNCH_ENDPOINT = "/api/launch";
+    const LAUNCH_STAGGER = 90;       // ms between suggested chips appearing
+    const LAUNCH_TIMEOUT = 45000;    // give up after this long
+    let launchRequest = null;        // AbortController while waiting
+
+    function setLaunchOpen(open) {
+      els.launchWrap.classList.toggle("is-open", open);
+      els.launchOpen.setAttribute("aria-expanded", String(open));
+      if (open) {
+        els.launchError.hidden = true;
+        // after the panel starts opening, so the focus doesn't jump the page
+        setTimeout(() => els.launchText.focus({ preventScroll: true }), 60);
+      } else {
+        stopLaunchRequest();
+      }
+    }
+
+    function setLaunchLoading(loading) {
+      els.launchSubmit.disabled = loading;
+      els.launchText.readOnly = loading;
+      els.launchForm.setAttribute("aria-busy", String(loading));
+      els.launchLoading.hidden = !loading;
+      if (loading) els.launchError.hidden = true;
+    }
+
+    function stopLaunchRequest() {
+      if (launchRequest) launchRequest.abort();
+      launchRequest = null;
+      setLaunchLoading(false);
+    }
+
+    els.launchOpen.addEventListener("click", () => {
+      setLaunchOpen(!els.launchWrap.classList.contains("is-open"));
+    });
+
+    els.launchCancel.addEventListener("click", () => {
+      setLaunchOpen(false);
+      els.launchOpen.focus({ preventScroll: true });
+    });
+
+    els.launchWrap.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        setLaunchOpen(false);
+        els.launchOpen.focus({ preventScroll: true });
+      }
+    });
+
+    els.launchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!project || launchRequest) return;
+      const text = els.launchText.value.trim();
+      if (!text) { els.launchText.focus(); return; }
+
+      const controller = new AbortController();
+      launchRequest = controller;
+      const timer = setTimeout(() => controller.abort(), LAUNCH_TIMEOUT);
+      setLaunchLoading(true);
+
+      let suggested = null;
+      try {
+        const res = await fetch(LAUNCH_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.slice(0, 12000), deadline: project.deadline || "", people: project.people.length }),
+          signal: controller.signal
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && Array.isArray(data.tasks)) suggested = data.tasks;
+      } catch (err) {
+        // network error, timeout, or cancelled
+      } finally {
+        clearTimeout(timer);
+      }
+
+      if (launchRequest !== controller) return;      // cancelled while waiting
+      launchRequest = null;
+      setLaunchLoading(false);
+
+      const added = addLaunchedTasks(suggested);
+      if (!added) {
+        els.launchError.hidden = false;
+        return;
+      }
+      els.launchText.value = "";
+      setLaunchOpen(false);
+      els.launchOpen.focus({ preventScroll: true });
+    });
+
+    // Returns how many tasks were added
+    function addLaunchedTasks(list) {
+      if (!project || !Array.isArray(list)) return 0;
+      const fresh = list
+        .filter((t) => t && typeof t.title === "string" && t.title.trim())
+        .slice(0, 12)
+        .map((t) => ({
+          id: makeTaskId(),
+          text: t.title.trim().slice(0, 80),
+          assignee: null,
+          done: false,
+          effort: t.effort === 1 || t.effort === 2 || t.effort === 3 ? t.effort : EFFORT_DEFAULT
+        }));
+      if (!fresh.length) return 0;
+      fresh.forEach((t, i) => {
+        project.tasks.push(t);
+        launchDelays.set(t.id, prefersReducedMotion() ? 0 : 120 + i * LAUNCH_STAGGER);
+      });
+      commitTasks();
+      return fresh.length;
+    }
 
     /* ---- Divide evenly ----
        Biggest tasks first; each goes to whoever has the least effort so far

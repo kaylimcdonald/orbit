@@ -1,0 +1,26 @@
+// Cloudflare Worker config for Orbit.
+// "name" must stay "orbit" so deploys update the existing Worker at orbit.kmcdonald4.workers.dev.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "orbit",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+
+  // Static site: index.html from the repo root.
+  // Files listed in .assetsignore (worker code, this config, README...) are not served.
+  // Requests that match a file are served directly; everything else (including POST /api/launch)
+  // runs the Worker, which falls back to these assets.
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+
+  // Workers AI (no API keys needed: the binding uses this account's Workers AI)
+  "ai": {
+    "binding": "AI"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}
