@@ -38,31 +38,20 @@
 
       --error: #F4A6C0;                        /* soft pink, never harsh red */
 
-      /* Bubble cards: a mostly clear centre with a soft lavender rim and inner glow.
-         The dark tint deepens as dawn brightens the sky, so text stays readable. */
-      --bubble-tint: rgba(15, 11, 36, calc(0.28 + var(--dawn) * 0.36));
-      --bubble-bg:
-        radial-gradient(120% 110% at 50% 45%, rgba(180, 165, 255, 0) 55%, rgba(180, 165, 255, 0.08) 78%, rgba(200, 185, 255, 0.22) 100%),
-        var(--bubble-tint);
-      --bubble-shadow:
-        inset 0 0 0 1px rgba(205, 195, 255, 0.45),
-        inset 0 0 24px rgba(156, 140, 255, 0.25),
-        inset 0 0 6px rgba(230, 220, 255, 0.25),
-        0 0 28px rgba(156, 140, 255, 0.15);
+      /* Bubble cards: a faint dark tint with a neutral cool-gray rim.
+         The tint deepens as dawn brightens the sky, so text stays readable. */
+      --bubble-tint: rgba(15, 11, 36, calc(0.3 + var(--dawn) * 0.34));
+      --rim: inset 0 0 0 1px rgba(200, 200, 210, 0.22), inset 0 0 16px rgba(200, 200, 210, 0.05);
+      --bubble-bg: var(--bubble-tint);
+      --bubble-shadow: var(--rim);
       --bubble-radius: 30px;
 
-      /* Small bubbles: buttons + task chips */
-      --pill-bg:
-        radial-gradient(120% 140% at 50% 45%, rgba(180, 165, 255, 0) 50%, rgba(200, 185, 255, 0.16) 100%),
-        var(--bubble-tint);
-      --pill-shadow:
-        inset 0 0 0 1px rgba(205, 195, 255, 0.42),
-        inset 0 0 10px rgba(156, 140, 255, 0.22),
-        0 0 12px rgba(156, 140, 255, 0.12);
+      /* Small bubbles: buttons + task chips (same gray rim) */
+      --pill-bg: var(--bubble-tint);
+      --pill-shadow: var(--rim);
       --pill-shadow-hover:
-        inset 0 0 0 1px rgba(215, 205, 255, 0.62),
-        inset 0 0 12px rgba(156, 140, 255, 0.32),
-        0 0 18px rgba(156, 140, 255, 0.24);
+        inset 0 0 0 1px rgba(210, 210, 220, 0.38),
+        inset 0 0 16px rgba(200, 200, 210, 0.08);
     }
 
     /* 0 = night, 1 = dawn. Set on <html> from JS; registered so it can ease. */
@@ -130,34 +119,55 @@
     /* Everything in the page floats over the fixed sky */
     .hero, .page, .footer { position: relative; z-index: 1; }
 
-    .section {
-      padding: 56px 0 8px;
+    /* The solution: just the app (its heading is the small label in the sky) */
+    .section { padding: 20px 0 0; }
+
+    /* Tiny uppercase labels: "The problem", "The solution ↓", "Did it work?" */
+    .caption__label {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a59ecb;
+    }
+    .caption__text {
+      margin: 4px 0 0;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #EDE8FF;
+    }
+    .caption__text:empty { margin: 0; }
+
+    /* The problem: above the sky on phones, in its top-left corner from 600px */
+    .caption--problem {
+      position: relative;
+      z-index: 2;
+      padding: 14px 18px 4px;
+      text-shadow: 0 1px 8px rgba(15, 11, 36, 0.5);
+    }
+    @media (min-width: 600px) {
+      .caption--problem {
+        position: absolute;
+        top: 98px; left: var(--edge);
+        max-width: min(360px, 45%);
+        padding: 0;
+        /* a soft dark halo keeps it readable as the dawn lightens the sky */
+        text-shadow: 0 1px 8px rgba(15, 11, 36, calc(0.4 + var(--dawn) * 0.35)), 0 0 2px rgba(15, 11, 36, calc(var(--dawn) * 0.4));
+      }
+    }
+    @media (min-width: 900px) {
+      .caption--problem { top: 112px; }
     }
 
-    /* The solution's heading: a small bubble of its own, readable on any part of the sky */
-    .section-tag {
-      display: inline-block;
-      max-width: 100%;
-      padding: 22px 30px 20px;
-      border-radius: var(--bubble-radius);
-      background: var(--bubble-bg);
-      box-shadow: var(--bubble-shadow);
-    }
-    .section-tag .kicker { margin-bottom: 10px; }
-    .section-tag h2 { margin-bottom: 0; }
-    .section-tag + .app { margin-top: 18px; }
-
-    /* The problem / Did it work?: lavender bubble cards */
-    .section--bubble {
-      margin-top: 48px;
-      padding: 32px 28px 30px;
-      border-radius: var(--bubble-radius);
-      background: var(--bubble-bg);
-      box-shadow: var(--bubble-shadow);
-    }
-    .section--bubble .prose:empty { display: none; }
-    @media (min-width: 640px) {
-      .section--bubble { padding: 40px 40px 38px; }
+    /* Did it work?: a compact card under the app */
+    .did-it-work {
+      margin-top: 16px;
+      padding: 13px 14px;
+      border-radius: 20px;
     }
 
     .kicker {
@@ -169,30 +179,18 @@
       margin: 0 0 14px;
     }
 
-    .section h2 {
-      font-size: clamp(36px, 7vw, 56px);
-      margin-bottom: 18px;
-    }
-
-    .prose {
-      max-width: 620px;
-      margin: 0;
-      color: rgba(237, 232, 255, 0.86);
-      font-size: 17px;
-      line-height: 1.7;
-    }
-
-    /* A slim bubble, so it reads on any part of the sky */
+    /* A small centred pill, so it reads on any part of the sky */
     .footer {
-      width: calc(100% - 40px);
-      max-width: 1000px;
-      margin: 64px auto 40px;
-      padding: 16px 24px;
+      width: fit-content;
+      max-width: calc(100% - 40px);
+      margin: 40px auto 32px;
+      padding: 8px 18px;
       border-radius: 999px;
       background: var(--pill-bg);
       box-shadow: var(--pill-shadow);
+      text-align: center;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11px;
       letter-spacing: 0.06em;
       color: var(--muted);
     }
@@ -454,7 +452,7 @@
     @media (min-width: 900px)  { .sky { height: clamp(520px, 76vh, 900px); } }
 
     /* the overlays line up with the page column on wide screens */
-    .sky { --edge: max(18px, calc((100% - 1040px) / 2 + 20px)); }
+    .hero { --edge: max(18px, calc((100% - 1040px) / 2 + 20px)); }
 
     .sky__canvas {
       position: absolute;
@@ -545,10 +543,8 @@
       max-width: min(300px, calc(100vw - 36px));
       padding: 12px 16px 11px;
       border-radius: 20px;
-      background:
-        radial-gradient(120% 140% at 50% 45%, rgba(180, 165, 255, 0) 50%, rgba(200, 185, 255, 0.16) 100%),
-        rgba(15, 11, 36, 0.86);
-      box-shadow: var(--pill-shadow), 0 12px 32px rgba(0, 0, 0, 0.3);
+      background: rgba(15, 11, 36, 0.86);
+      box-shadow: var(--rim), 0 12px 32px rgba(0, 0, 0, 0.3);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       font-size: 13px;
@@ -588,10 +584,8 @@
       width: min(380px, calc(100% - 32px));
       padding: 20px 22px 18px;
       border-radius: 26px;
-      background:
-        radial-gradient(120% 110% at 50% 45%, rgba(180, 165, 255, 0) 55%, rgba(180, 165, 255, 0.08) 78%, rgba(200, 185, 255, 0.22) 100%),
-        rgba(15, 11, 36, 0.88);
-      box-shadow: var(--bubble-shadow), 0 20px 50px rgba(0, 0, 0, 0.4);
+      background: rgba(15, 11, 36, 0.88);
+      box-shadow: var(--rim), 0 20px 50px rgba(0, 0, 0, 0.4);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       transform: translateX(-50%);
@@ -695,11 +689,25 @@
       transition-delay: 900ms;
     }
     @media (min-width: 900px) { .sky__finale { bottom: 30px; } }
+    @media (max-width: 599px) { .sky__finale { bottom: 36px; } }   /* clear of "The solution ↓" */
+
+    /* "The solution ↓": bottom-left of the hero, links down to the app.
+       Muted lavender at night, deep ink once dawn lightens the bottom of the sky. */
+    a.sky__solution {
+      position: absolute;
+      left: var(--edge); bottom: 14px;
+      z-index: 2;
+      padding: 4px 0;
+      color: color-mix(in srgb, #a59ecb, #3a2d6b calc(var(--dawn) * 100%));
+      text-decoration: none;
+      text-shadow: 0 1px 8px rgba(15, 11, 36, calc(0.5 - var(--dawn) * 0.5)), 0 0 10px rgba(255, 240, 225, calc(var(--dawn) * 0.6));
+      transition: color var(--dur) var(--ease);
+    }
+    a.sky__solution:hover { color: color-mix(in srgb, #EDE8FF, #241A4A calc(var(--dawn) * 100%)); }
+    @media (min-width: 900px) { a.sky__solution { bottom: 20px; } }
 
     .sky__edit {
-      background:
-        radial-gradient(120% 140% at 50% 45%, rgba(180, 165, 255, 0) 50%, rgba(200, 185, 255, 0.16) 100%),
-        rgba(15, 11, 36, 0.45);
+      background: rgba(15, 11, 36, 0.45);
       transition: opacity var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
     .sky__edit[hidden] { display: block; opacity: 0; visibility: hidden; pointer-events: none; }
@@ -805,7 +813,7 @@
     .sky__empty.is-hidden { opacity: 0; }
 
     @media (min-width: 900px) {
-      .sky { --edge: max(26px, calc((100% - 1040px) / 2 + 20px)); }
+      .hero { --edge: max(26px, calc((100% - 1040px) / 2 + 20px)); }
       .sky__title { top: 22px; }
       .sky__wordmark { font-size: 36px; }
       .sky__meta { font-size: 13px; }
@@ -878,7 +886,7 @@
     .divide[aria-disabled="true"]:hover {
       cursor: not-allowed;
       color: rgba(237, 232, 255, 0.4);
-      box-shadow: inset 0 0 0 1px rgba(205, 195, 255, 0.18), inset 0 0 8px rgba(156, 140, 255, 0.1);
+      box-shadow: inset 0 0 0 1px rgba(200, 200, 210, 0.12), inset 0 0 16px rgba(200, 200, 210, 0.03);
     }
     .divide__hint {
       position: absolute;
@@ -1163,13 +1171,13 @@
       padding: 18px 18px 14px;
       border-radius: 26px;
       background:
-        radial-gradient(120% 110% at 50% 45%, transparent 55%, color-mix(in srgb, var(--c) 9%, transparent) 78%, color-mix(in srgb, var(--c) 28%, transparent) 100%),
+        radial-gradient(120% 110% at 50% 45%, transparent 55%, color-mix(in srgb, var(--c) 8%, transparent) 78%, color-mix(in srgb, var(--c) 24.5%, transparent) 100%),
         var(--bubble-tint);
       box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent),
-        inset 0 0 22px color-mix(in srgb, var(--c) 30%, transparent),
-        inset 0 0 6px color-mix(in srgb, var(--c) 30%, transparent),
-        0 0 24px color-mix(in srgb, var(--c) 18%, transparent);
+        inset 0 0 0 1px color-mix(in srgb, var(--c) 48%, transparent),
+        inset 0 0 22px color-mix(in srgb, var(--c) 26%, transparent),
+        inset 0 0 6px color-mix(in srgb, var(--c) 26%, transparent),
+        0 0 24px color-mix(in srgb, var(--c) 16%, transparent);
       display: grid;
       gap: 10px;
       align-content: start;
@@ -1402,14 +1410,10 @@
       padding: 26px;
       border-radius: 30px;
       background:
-        radial-gradient(120% 110% at 50% 45%, rgba(180, 165, 255, 0) 55%, rgba(180, 165, 255, 0.08) 78%, rgba(200, 185, 255, 0.22) 100%),
         radial-gradient(120% 55% at 50% 0%, rgba(156, 140, 255, 0.10), transparent 70%),
         rgba(15, 11, 36, 0.45);
       box-shadow:
-        inset 0 0 0 1px rgba(205, 195, 255, 0.45),
-        inset 0 0 24px rgba(156, 140, 255, 0.25),
-        inset 0 0 6px rgba(230, 220, 255, 0.25),
-        0 0 28px rgba(156, 140, 255, 0.15),
+        var(--rim),
         0 30px 80px rgba(0, 0, 0, 0.45);
     }
     .summary-card__stars {
@@ -1566,6 +1570,16 @@
        HERO: the solar system (part of the app below)
        ===================================================== -->
   <header class="hero">
+    <!-- =====================================================
+         SECTION 1: THE PROBLEM
+         A small caption in the sky's top-left, under the title
+         (above the sky on phones). The planets keep clear of it.
+         ===================================================== -->
+    <section class="caption caption--problem" id="problem" aria-labelledby="problem-title">
+      <h2 class="caption__label" id="problem-title">The problem</h2>
+      <p class="caption__text"><!-- WRITE YOUR OWN 3 LINES HERE --></p>
+    </section>
+
     <div class="sky" id="sky">
       <canvas class="sky__canvas" id="sky-canvas" aria-hidden="true"></canvas>
 
@@ -1607,6 +1621,9 @@
 
       <p class="sky__finale" id="sky-finale" aria-hidden="true">Mission complete.</p>
 
+      <!-- Points down to section 2 (the app) -->
+      <a class="caption__label sky__solution" href="#solution">The solution <span aria-hidden="true">↓</span></a>
+
       <!-- Hover card (or long-press on touch): one person's tasks, next to their planet -->
       <div class="planet-card" id="planet-card" aria-hidden="true"></div>
 
@@ -1628,22 +1645,10 @@
   <main class="page">
 
     <!-- =====================================================
-         SECTION 1: THE PROBLEM
-         ===================================================== -->
-    <section class="section section--bubble" id="problem" aria-labelledby="problem-title">
-      <p class="kicker">01</p>
-      <h2 id="problem-title">The problem</h2>
-      <p class="prose"><!-- WRITE YOUR OWN 3 LINES HERE --></p>
-    </section>
-
-    <!-- =====================================================
          SECTION 2: THE SOLUTION (the Orbit app lives here)
          ===================================================== -->
     <section class="section" id="solution" aria-labelledby="solution-title">
-      <div class="section-tag">
-        <p class="kicker">02</p>
-        <h2 id="solution-title">The solution</h2>
-      </div>
+      <h2 class="visually-hidden" id="solution-title">The solution</h2>
 
       <div class="app">
 
@@ -1753,10 +1758,9 @@
     <!-- =====================================================
          SECTION 3: DID IT WORK?
          ===================================================== -->
-    <section class="section section--bubble" id="did-it-work" aria-labelledby="result-title">
-      <p class="kicker">03</p>
-      <h2 id="result-title">Did it work?</h2>
-      <p class="prose"><!-- WRITE IN YOUR OWN WORDS --></p>
+    <section class="panel did-it-work" id="did-it-work" aria-labelledby="result-title">
+      <h2 class="caption__label" id="result-title">Did it work?</h2>
+      <p class="caption__text"><!-- WRITE IN YOUR OWN WORDS --></p>
     </section>
 
   </main>
@@ -1969,7 +1973,9 @@
        orbit distance = share done, night fades to dawn as the
        whole group finishes.
        ========================================================= */
-    function createSky(container, canvas, bgLayer, bgCanvas) {
+    // avoidEl: the problem caption; on wide screens it sits in the sky's
+    // top-left corner and the orbits are kept clear of it
+    function createSky(container, canvas, bgLayer, bgCanvas, avoidEl) {
       const ctx = canvas.getContext("2d");
       const bctx = bgCanvas.getContext("2d");
 
@@ -2008,8 +2014,8 @@
       const finale = { on: false, start: 0, alpha: 0 };
 
       // Parallax: target follows the mouse, current eases toward it
-      const PARALLAX_BACK = 7;      // px of travel for the back layer
-      const PARALLAX_FRONT = 20;    // px of travel for the front layer
+      const PARALLAX_BACK = 9;      // px of travel for the back layer
+      const PARALLAX_FRONT = 25;    // px of travel for the front layer
       const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
 
       let realTime = 0;             // wall clock for twinkle + intro
@@ -2022,19 +2028,54 @@
          "% to dawn" and the balance meter. */
       function computeLayout() {
         const narrow = width < 600;
-        const top = narrow ? 112 : width < 900 ? 112 : 104;
+        const baseTop = narrow ? 112 : width < 900 ? 112 : 104;
         const cx = width / 2;
-        const cy = top + (height - top) / 2;
         const maxRx = width / 2 - 34;
-        const maxRy = (height - top) / 2 - 30;   // room for name labels
         const flatness = narrow ? 0.78 : 0.62;   // rounder ellipses on narrow phones
-        // The full-size ellipse; rings and planet orbits are fractions of it
-        const bx = Math.min(maxRx, maxRy * 2.6);
-        const by = Math.min(maxRy, bx * flatness);
-        const rings = [0.38, 0.66, ORBIT_OUTER].map((f) => ({ rx: bx * f, ry: by * f }));
-        const sunR = clamp(rings[0].ry * 0.42, 14, 40);
         const maxD = narrow ? PLANET_MAX_NARROW : PLANET_MAX;
-        layout = { cx: cx, cy: cy, top: top, bx: bx, by: by, rings: rings, sunR: sunR, maxD: maxD };
+
+        // The full-size ellipse below a top band; rings and planet orbits are fractions of it
+        function fit(top) {
+          const cy = top + (height - top) / 2;
+          const maxRy = (height - top) / 2 - 30;   // room for name labels
+          const bx = Math.min(maxRx, maxRy * 2.6);
+          const by = Math.min(maxRy, bx * flatness);
+          return { top: top, cy: cy, bx: bx, by: by };
+        }
+
+        // Lower the system just enough that the outer orbit (plus a planet and
+        // its glow) passes below and right of the problem caption's corner
+        const avoid = avoidRect();
+        const clears = (g) => {
+          if (!avoid) return true;
+          const dx = Math.max(0, cx - avoid.right), dy = g.cy - avoid.bottom;
+          if (dy <= 0) return false;
+          const m = maxD / 2 + 12;
+          const ex = g.bx * ORBIT_OUTER + m, ey = g.by * ORBIT_OUTER + m;
+          return (dx / ex) * (dx / ex) + (dy / ey) * (dy / ey) >= 1;
+        };
+        let g = fit(baseTop);
+        if (!clears(g)) {
+          let lo = baseTop, hi = Math.max(baseTop, avoid.bottom + maxD + 20);
+          if (!clears(fit(hi))) hi = Math.max(hi, height * 0.6);
+          for (let i = 0; i < 16; i++) {
+            const mid = (lo + hi) / 2;
+            if (clears(fit(mid))) hi = mid; else lo = mid;
+          }
+          g = fit(hi);
+        }
+
+        const rings = [0.38, 0.66, ORBIT_OUTER].map((f) => ({ rx: g.bx * f, ry: g.by * f }));
+        const sunR = clamp(rings[0].ry * 0.42, 14, 40);
+        layout = { cx: cx, cy: g.cy, top: g.top, bx: g.bx, by: g.by, rings: rings, sunR: sunR, maxD: maxD, avoid: avoid };
+      }
+
+      // The caption's box in hero coordinates, while it sits over the sky
+      function avoidRect() {
+        if (!avoidEl || getComputedStyle(avoidEl).position !== "absolute") return null;
+        const a = avoidEl.getBoundingClientRect(), c = container.getBoundingClientRect();
+        if (!a.width || !a.height) return null;
+        return { left: a.left - c.left, right: a.right - c.left, top: a.top - c.top, bottom: a.bottom - c.top };
       }
 
       /* ---- Stars: regenerated whenever the page-wide sky is resized ---- */
@@ -2435,9 +2476,15 @@
       function drawConstellation(reduced) {
         if (finale.alpha < 0.01) return;
         const L = layout;
-        const span = Math.min(width * 0.84, 980);
-        const left = (width - span) / 2;
+        let span = Math.min(width * 0.84, 980);
+        let left = (width - span) / 2;
         const yTop = L.top + (width < 600 ? 14 : -4);   // just below the title, buttons and meters
+        // start to the right of the problem caption if they'd share a band
+        if (L.avoid && yTop < L.avoid.bottom + 16 && left < L.avoid.right + 24) {
+          const right = left + span;
+          left = L.avoid.right + 24;
+          span = Math.max(120, right - left);
+        }
         const yBot = Math.max(L.cy - L.by * 0.5, yTop + 80);
         const pts = CONSTELLATION.stars.map(([u, v]) => ({ x: left + u * span, y: yTop + v * (yBot - yTop) }));
         const t = reduced ? Infinity : realTime - finale.start;
@@ -2587,6 +2634,7 @@
       });
 
       new ResizeObserver(resize).observe(container);
+      if (avoidEl) new ResizeObserver(resize).observe(avoidEl);   // e.g. when its text is written
       new ResizeObserver(resizeBg).observe(bgLayer);
 
       // Only draw the planets while the hero is on screen (saves battery);
@@ -2728,7 +2776,7 @@
     let draftPeople = [];            // names being edited in the setup panel
     let draftOrigin = [];            // each draft person's index in the saved project (-1 = new)
 
-    const sky = createSky(els.sky, els.canvas, $("bg"), $("bg-canvas"));
+    const sky = createSky(els.sky, els.canvas, $("bg"), $("bg-canvas"), $("problem"));
     let skySummaryBase = "";         // screen-reader text; progress is added in renderTasks
 
 
@@ -4128,28 +4176,18 @@
       ctx.clip();
       drawCardBackground(ctx, W, H);
       drawCardStars(ctx, W, H, d.seed);
-      // lavender edge tint + inner glow, like the card on screen
-      ctx.save();
-      ctx.translate(W / 2, H * 0.45);
-      ctx.scale(1, (H * 1.1) / (W * 1.2));
-      const edge = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 1.2 * 0.62);
-      edge.addColorStop(0.55, "rgba(180,165,255,0)");
-      edge.addColorStop(0.78, "rgba(180,165,255,0.08)");
-      edge.addColorStop(1, "rgba(200,185,255,0.22)");
-      ctx.fillStyle = edge;
-      ctx.fillRect(-W, -H * 2, W * 2, H * 4);
-      ctx.restore();
-      ctx.shadowColor = "rgba(156,140,255,0.5)";
-      ctx.shadowBlur = 24;
+      // faint cool-gray inner glow, like the card on screen
+      ctx.shadowColor = "rgba(200,200,210,0.1)";
+      ctx.shadowBlur = 16;
       roundedRect(ctx, -12, -12, W + 24, H + 24, 42);
       ctx.lineWidth = 24;
-      ctx.strokeStyle = "rgba(156,140,255,0.6)";
+      ctx.strokeStyle = "rgba(200,200,210,0.1)";
       ctx.stroke();
       ctx.shadowBlur = 0;
       ctx.shadowColor = "transparent";
       ctx.restore();
       roundedRect(ctx, 0.5, 0.5, W - 1, H - 1, 29.5);
-      ctx.strokeStyle = "rgba(205,195,255,0.45)";
+      ctx.strokeStyle = "rgba(200,200,210,0.22)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
