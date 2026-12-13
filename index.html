@@ -466,6 +466,13 @@
       transition: opacity 900ms var(--ease);
     }
     .sky__canvas.is-ready { opacity: 1; }
+    /* planets are clickable: no callout or text selection on a long press */
+    .sky__canvas {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .sky.is-over-planet { cursor: pointer; }
 
     .sky__title {
       position: absolute;
@@ -508,6 +515,186 @@
     @media (min-width: 600px) {
       .sky__actions { flex-direction: row; align-items: center; gap: 8px; }
     }
+    .sky__actions { z-index: 3; }
+    /* Share + Edit project sit side by side (under Mission summary on phones) */
+    .sky__actions-row { display: flex; align-items: center; gap: 6px; }
+    @media (min-width: 600px) { .sky__actions-row { gap: 8px; } }
+
+    .sky__share {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(237, 232, 255, 0.86);
+    }
+    .sky__share[hidden] { display: inline-flex; }
+    .sky__share svg { width: 13px; height: 13px; flex: none; color: var(--sun); }
+    /* phones: icon only, so the title keeps its room */
+    @media (max-width: 599px) {
+      .sky__share { padding-left: 9px; padding-right: 9px; }
+      .sky__share-label {
+        position: absolute; width: 1px; height: 1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+      }
+    }
+
+    /* "Link copied" message: a small bubble under the buttons */
+    .share-toast {
+      position: absolute;
+      top: calc(100% + 10px); right: 0;
+      width: max-content;
+      max-width: min(300px, calc(100vw - 36px));
+      padding: 12px 16px 11px;
+      border-radius: 20px;
+      background:
+        radial-gradient(120% 140% at 50% 45%, rgba(180, 165, 255, 0) 50%, rgba(200, 185, 255, 0.16) 100%),
+        rgba(15, 11, 36, 0.86);
+      box-shadow: var(--pill-shadow), 0 12px 32px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text);
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+    }
+    .share-toast.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s;
+    }
+    .share-toast p { margin: 0; }
+    .share-toast__note {
+      margin-top: 6px !important;
+      font-size: 11.5px;
+      color: #a59fc9;
+    }
+    .share-toast__link {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    /* "Open the shared project?" bubble */
+    .share-prompt {
+      position: fixed;
+      top: 16px; left: 50%;
+      z-index: 60;
+      width: min(380px, calc(100% - 32px));
+      padding: 20px 22px 18px;
+      border-radius: 26px;
+      background:
+        radial-gradient(120% 110% at 50% 45%, rgba(180, 165, 255, 0) 55%, rgba(180, 165, 255, 0.08) 78%, rgba(200, 185, 255, 0.22) 100%),
+        rgba(15, 11, 36, 0.88);
+      box-shadow: var(--bubble-shadow), 0 20px 50px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transform: translateX(-50%);
+      animation: prompt-in 520ms var(--ease) both;
+    }
+    .share-prompt[hidden] { display: none; }
+    @keyframes prompt-in {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to   { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .share-prompt__text { margin: 0; font-size: 15px; line-height: 1.45; }
+    .share-prompt__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+    /* Hover card: a small bubble in the person's colour, next to their planet */
+    .planet-card {
+      --c: #9C8CFF;
+      position: absolute;
+      left: 0; top: 0;
+      z-index: 2;
+      width: max-content;
+      min-width: 150px;
+      max-width: 220px;
+      padding: 12px 14px 11px;
+      border-radius: 20px;
+      background:
+        radial-gradient(120% 110% at 50% 45%, transparent 55%, color-mix(in srgb, var(--c) 10%, transparent) 78%, color-mix(in srgb, var(--c) 30%, transparent) 100%),
+        rgba(15, 11, 36, 0.8);
+      box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent),
+        inset 0 0 18px color-mix(in srgb, var(--c) 28%, transparent),
+        0 0 22px color-mix(in srgb, var(--c) 22%, transparent),
+        0 12px 30px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: var(--text);
+      pointer-events: none;
+      opacity: 0;
+      scale: 0.96;
+      transition: opacity 220ms var(--ease), scale 220ms var(--ease);
+    }
+    .planet-card.is-visible { opacity: 1; scale: 1; }
+    .planet-card__head { display: flex; align-items: baseline; gap: 8px; }
+    .planet-card__name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-serif);
+      font-size: 19px;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .planet-card__count {
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: color-mix(in srgb, var(--c) 70%, #EDE8FF);
+    }
+    .planet-card__tasks { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 3px; }
+    .planet-card__tasks li {
+      position: relative;
+      padding-left: 13px;
+      font-size: 12.5px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .planet-card__tasks li::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0.45em;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      border: 1.2px solid var(--c);
+    }
+    .planet-card__tasks li.is-done { opacity: 0.55; text-decoration: line-through; text-decoration-color: rgba(237, 232, 255, 0.6); }
+    .planet-card__tasks li.is-done::before { background: var(--c); }
+    .planet-card__tasks li.is-more { padding-left: 0; color: #a59fc9; }
+    .planet-card__tasks li.is-more::before { display: none; }
+    .planet-card__empty { margin: 5px 0 0; font-size: 12.5px; color: #a59fc9; }
+
+    /* Finale: "Mission complete." near the bottom of the hero, in deep ink on the dawn sky */
+    .sky__finale {
+      position: absolute;
+      left: 0; right: 0; bottom: 20px;
+      margin: 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: clamp(30px, 6vw, 48px);
+      line-height: 1;
+      color: #2A1E55;
+      text-shadow: 0 0 22px rgba(255, 240, 225, 0.75), 0 1px 2px rgba(255, 240, 225, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 700ms var(--ease), transform 700ms var(--ease);
+    }
+    .sky__finale.is-visible {
+      opacity: 1;
+      transform: none;
+      transition-duration: 1600ms;
+      transition-delay: 900ms;
+    }
+    @media (min-width: 900px) { .sky__finale { bottom: 30px; } }
 
     .sky__edit {
       background:
@@ -986,7 +1173,18 @@
       display: grid;
       gap: 10px;
       align-content: start;
-      transition: box-shadow var(--dur) var(--ease);
+      transition: box-shadow var(--dur) var(--ease), opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    }
+    /* Focus (click a planet): the others step back, this card lifts and glows */
+    .crew__grid.has-focus .crew-card:not(.is-focus) { opacity: 0.35; }
+    .crew-card.is-focus {
+      transform: translateY(-4px);
+      box-shadow:
+        inset 0 0 0 1.5px color-mix(in srgb, var(--c) 80%, transparent),
+        inset 0 0 28px color-mix(in srgb, var(--c) 42%, transparent),
+        inset 0 0 8px color-mix(in srgb, var(--c) 38%, transparent),
+        0 0 40px color-mix(in srgb, var(--c) 38%, transparent),
+        0 12px 30px rgba(0, 0, 0, 0.22);
     }
     .crew-card.is-drop {
       box-shadow:
@@ -1384,7 +1582,14 @@
           <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><ellipse cx="8" cy="8" rx="6.6" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7" transform="rotate(-18 8 8)"/></svg>
           Mission summary
         </button>
-        <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
+        <div class="sky__actions-row">
+          <button type="button" class="btn btn--small sky__edit sky__share" id="share-btn" title="Copy a link to a snapshot of this project" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M7.4 4.6l1.1-1.1a2.6 2.6 0 013.7 3.7l-1.1 1.1M8.6 11.4l-1.1 1.1a2.6 2.6 0 01-3.7-3.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span class="sky__share-label">Share</span>
+          </button>
+          <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
+        </div>
+        <div class="share-toast" id="share-toast" aria-hidden="true"></div>
       </div>
 
       <p class="sky__progress" id="sky-progress" aria-hidden="true" hidden>0% to dawn</p>
@@ -1400,10 +1605,25 @@
 
       <p class="sky__empty" id="sky-empty">Your group will orbit here</p>
 
+      <p class="sky__finale" id="sky-finale" aria-hidden="true">Mission complete.</p>
+
+      <!-- Hover card (or long-press on touch): one person's tasks, next to their planet -->
+      <div class="planet-card" id="planet-card" aria-hidden="true"></div>
+
       <!-- Screen-reader summary of what the sky shows -->
       <p class="visually-hidden" id="sky-summary" aria-live="polite"></p>
+      <p class="visually-hidden" id="share-status" role="status"></p>
     </div>
   </header>
+
+  <!-- Opened a shared link while a project is already saved on this device -->
+  <div class="share-prompt" id="share-prompt" role="dialog" aria-labelledby="share-prompt-text" hidden>
+    <p class="share-prompt__text" id="share-prompt-text">Open the shared project? This replaces the project saved on this device.</p>
+    <div class="share-prompt__actions">
+      <button type="button" class="btn btn--small" id="share-keep">Keep mine</button>
+      <button type="button" class="btn btn--small btn--primary" id="share-open">Open</button>
+    </div>
+  </div>
 
   <main class="page">
 
@@ -1707,7 +1927,15 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
-        const p = JSON.parse(raw);
+        return normalizeProject(JSON.parse(raw));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // A well-formed project from untrusted data (storage or a shared link), or null
+    function normalizeProject(p) {
+      try {
         if (!p || typeof p.name !== "string") return null;
         if (typeof p.deadline !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(p.deadline)) return null;
         if (!Array.isArray(p.people)) return null;
@@ -1754,6 +1982,30 @@
       let streaks = [];             // shooting stars in flight
       let dropTarget = -1;          // index of the planet glowing under a dragged task
       let dawn = 0, dawnTarget = 0; // 0 = night, 1 = full dawn
+      let focusIndex = -1;          // the clicked planet (others dim); -1 = none
+
+      // Intro: planets fly in from far outside the view, one after another
+      const INTRO_DELAY = 0.3;      // s before the first planet
+      const INTRO_STAGGER = 0.25;   // s between planets
+      const INTRO_DUR = 1.5;        // s for each flight
+      let introEnd = 0;
+
+      // Finale: a constellation drawn line by line once every task is done
+      const CONSTELLATION = {
+        stars: [[0.04, 0.72], [0.16, 0.40], [0.30, 0.60], [0.43, 0.22], [0.56, 0.52], [0.69, 0.14], [0.82, 0.44], [0.96, 0.20]],
+        lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [2, 4]]
+      };
+      const LINE_STEP = 0.34;       // s between lines starting
+      const LINE_DUR = 0.55;        // s to draw one line
+      const starLitAt = CONSTELLATION.stars.map((_, i) => {
+        let t = Infinity;
+        CONSTELLATION.lines.forEach(([a, b], k) => {
+          if (a === i) t = Math.min(t, k * LINE_STEP);
+          if (b === i) t = Math.min(t, k * LINE_STEP + LINE_DUR);
+        });
+        return t;
+      });
+      const finale = { on: false, start: 0, alpha: 0 };
 
       // Parallax: target follows the mouse, current eases toward it
       const PARALLAX_BACK = 7;      // px of travel for the back layer
@@ -1815,8 +2067,13 @@
       }
 
       /* ---- Planets: one per person ---- */
-      function setPeople(names) {
+      // opts.intro: fly the planets in from outside the view (skipped for reduced motion)
+      function setPeople(names, opts) {
         const n = Math.max(names.length, 1);
+        const intro = !!(opts && opts.intro) && !prefersReducedMotion();
+        const t0 = realTime + INTRO_DELAY;
+        introEnd = intro ? t0 + (names.length - 1) * INTRO_STAGGER + INTRO_DUR : realTime;
+        focusIndex = -1;
         planets = names.map((name, i) => ({
           index: i,
           name: truncate(name, 16),
@@ -1824,7 +2081,10 @@
           // evenly spaced around the sky; people at the same distance move
           // at the same speed, so they keep their spacing
           angle: (i / n) * Math.PI * 2 + 0.4,
-          appearAt: realTime + 0.15 + i * 0.12,   // staggered fade-in
+          appearAt: intro ? t0 + i * INTRO_STAGGER : realTime + 0.15 + i * 0.12,   // staggered fade-in
+          fadeDur: intro ? 0.35 : 0.9,
+          introAt: intro ? t0 + i * INTRO_STAGGER : -1,   // start of the fly-in (-1 = none)
+          dim: 1,                                 // 1 = normal, 0.2 = another planet has focus
           total: 0, done: 0, effort: 0,           // from the tasks
           snap: true,                             // jump to targets on first update
           // current, animated values (targets are worked out from total/done)
@@ -1888,9 +2148,12 @@
           p.ghost += (t.ghost - p.ghost) * kFade;
           p.idle += (t.idle - p.idle) * kFade;
           p.angle += dt * (reduced ? REDUCED_MOTION_SPEED : 1) * speedFor(p.orbit);
+          const dimTarget = focusIndex < 0 || focusIndex === p.index || dropTarget === p.index ? 1 : 0.2;
+          p.dim += (dimTarget - p.dim) * (reduced ? 1 : 1 - Math.exp(-dt * 8));
         });
 
         dawn += (dawnTarget - dawn) * (reduced ? 1 : kFade);
+        finale.alpha += ((finale.on ? 1 : 0) - finale.alpha) * (1 - Math.exp(-dt * 2.2));
       }
 
       /* ---- Where each planet is right now ---- */
@@ -1906,10 +2169,22 @@
         const fit = clamp(ry, minRy, maxRy) / ry;
         rx = Math.min(rx * fit, L.cx - r - 6);
         ry *= fit;
-        p.x = L.cx + Math.cos(p.angle) * rx;
-        p.y = L.cy + Math.sin(p.angle) * ry;
-        p.depth = (Math.sin(p.angle) + 1) / 2;   // 0 = back, 1 = front
-        p.inFront = Math.sin(p.angle) >= 0;
+        // Intro: swing in along the orbit from well beyond the hero's corners
+        let angle = p.angle, extra = 0;
+        if (p.introAt >= 0) {
+          const t = clamp((realTime - p.introAt) / INTRO_DUR, 0, 1);
+          if (t >= 1) {
+            p.introAt = -1;
+          } else {
+            const far = 1 - easeOutCubic(t);
+            angle -= far * 1.1;
+            extra = far * Math.hypot(width, height);
+          }
+        }
+        p.x = L.cx + Math.cos(angle) * (rx + extra);
+        p.y = L.cy + Math.sin(angle) * (ry + extra);
+        p.depth = (Math.sin(angle) + 1) / 2;   // 0 = back, 1 = front
+        p.inFront = Math.sin(angle) >= 0;
         p.r = r;
       }
 
@@ -2013,15 +2288,16 @@
 
       /* ---- Drawing: one planet + its name ---- */
       function drawPlanet(p) {
-        const appear = easeOutCubic(clamp((realTime - p.appearAt) / 0.9, 0, 1));
+        const appear = easeOutCubic(clamp((realTime - p.appearAt) / p.fadeDur, 0, 1));
         if (appear <= 0) return;
+        const vis = appear * p.dim;   // focus dims the other planets and their labels
         const x = p.x, y = p.y;
         // slight depth: planets at the back (top) are a touch smaller
         const r = p.r * (0.9 + 0.1 * p.depth) * (0.6 + 0.4 * appear);
 
         // drop target: soft glow ring while a task hovers this planet
         if (p.index === dropTarget) {
-          ctx.globalAlpha = appear;
+          ctx.globalAlpha = vis;
           const ringR = r * 1.5 + 9;
           const halo = ctx.createRadialGradient(x, y, r, x, y, ringR * 1.7);
           halo.addColorStop(0, rgba(p.color, 0.38));
@@ -2040,7 +2316,7 @@
         // Solid planet: fades out as it becomes a ghost, and is faint with no tasks
         const solid = (1 - p.ghost) * (1 - 0.7 * p.idle);
         if (solid > 0.01) {
-          ctx.globalAlpha = appear * solid;
+          ctx.globalAlpha = vis * solid;
 
           // soft glow
           const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 2.4);
@@ -2076,7 +2352,7 @@
           const circ = Math.PI * 2 * r;
           const dashes = Math.max(6, Math.round(circ / 7));
           const seg = circ / dashes;
-          ctx.globalAlpha = appear * p.ghost;
+          ctx.globalAlpha = vis * p.ghost;
           ctx.strokeStyle = p.color;
           ctx.lineWidth = 1.6;
           ctx.setLineDash([seg * 0.6, seg * 0.4]);
@@ -2089,7 +2365,7 @@
         // name label (dimmer for ghost and idle planets)
         const ly = y + r + 7;
         const ink = inkAt(x, ly + 6);
-        ctx.globalAlpha = appear * (0.86 + 0.14 * p.depth) * (1 - 0.38 * Math.max(p.ghost, p.idle));
+        ctx.globalAlpha = vis * (0.86 + 0.14 * p.depth) * (1 - 0.38 * Math.max(p.ghost, p.idle));
         ctx.fillStyle = ink.ink;
         ctx.shadowColor = ink.halo;
         ctx.shadowBlur = 6;
@@ -2155,6 +2431,63 @@
         bctx.lineCap = "butt";
       }
 
+      /* ---- Finale: a constellation across the upper sky, one line after another ---- */
+      function drawConstellation(reduced) {
+        if (finale.alpha < 0.01) return;
+        const L = layout;
+        const span = Math.min(width * 0.84, 980);
+        const left = (width - span) / 2;
+        const yTop = L.top + (width < 600 ? 14 : -4);   // just below the title, buttons and meters
+        const yBot = Math.max(L.cy - L.by * 0.5, yTop + 80);
+        const pts = CONSTELLATION.stars.map(([u, v]) => ({ x: left + u * span, y: yTop + v * (yBot - yTop) }));
+        const t = reduced ? Infinity : realTime - finale.start;
+        const A = finale.alpha;
+
+        ctx.lineCap = "round";
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#FFE7C2";
+        CONSTELLATION.lines.forEach(([a, b], k) => {
+          const prog = clamp((t - k * LINE_STEP) / LINE_DUR, 0, 1);
+          if (prog <= 0) return;
+          const e = prog < 0.5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2;   // ease in-out
+          const p = pts[a], q = pts[b];
+          ctx.globalAlpha = A * 0.7;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + (q.x - p.x) * e, p.y + (q.y - p.y) * e);
+          ctx.stroke();
+        });
+        ctx.lineCap = "butt";
+
+        pts.forEach((p, i) => {
+          const lit = clamp((t - starLitAt[i]) / 0.35, 0, 1);
+          if (lit <= 0) return;
+          const tw = reduced ? 1 : 0.85 + 0.15 * Math.sin(realTime * 1.7 + i * 1.3);
+          ctx.globalAlpha = A * lit * tw;
+          const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 9);
+          glow.addColorStop(0, "rgba(255,240,220,0.85)");
+          glow.addColorStop(0.35, "rgba(255,231,194,0.3)");
+          glow.addColorStop(1, "rgba(255,231,194,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFF8EE";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+      }
+
+      function setFinale(on) {
+        if (on === finale.on) return;
+        finale.on = on;
+        // start drawing again from the first line unless it's still mostly visible;
+        // wait for the planets' fly-in to settle first
+        if (on && finale.alpha < 0.05) finale.start = Math.max(realTime, introEnd - 0.4) + 0.3;
+      }
+
       /* ---- One frame ---- */
       function render() {
         if (!layout) return;
@@ -2173,6 +2506,7 @@
         heroTop = container.getBoundingClientRect().top;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, width, height);
+        drawConstellation(reduced);
         drawRings();
 
         // Planets behind the sun first, then sun, then planets in front
@@ -2312,13 +2646,27 @@
         if (!rafId) render();
       }
 
+      // A planet's centre and radius in hero coordinates (for the hover card)
+      function planetInfo(index) {
+        const p = planets[index];
+        if (!p || !layout) return null;
+        return { x: p.x, y: p.y, r: p.r };
+      }
+
+      function setFocus(index) {
+        focusIndex = index;
+      }
+
       return {
         setPeople: setPeople,
         setProgress: setProgress,
         shootingStar: shootingStar,
         planetAt: planetAt,
         planetPoint: planetPoint,
-        setDropTarget: setDropTarget
+        planetInfo: planetInfo,
+        setDropTarget: setDropTarget,
+        setFocus: setFocus,
+        setFinale: setFinale
       };
     }
 
@@ -2351,6 +2699,14 @@
       divide: $("divide-btn"),
       edit: $("edit-btn"),
       summaryBtn: $("summary-btn"),
+      shareBtn: $("share-btn"),
+      shareToast: $("share-toast"),
+      shareStatus: $("share-status"),
+      sharePrompt: $("share-prompt"),
+      shareOpen: $("share-open"),
+      shareKeep: $("share-keep"),
+      planetCard: $("planet-card"),
+      finale: $("sky-finale"),
       tasks: $("tasks"),
       pool: $("tasks-pool"),
       taskForm: $("task-form"),
@@ -2441,6 +2797,8 @@
       els.cancel.hidden = !editing;
       els.edit.hidden = true;
       els.summaryBtn.hidden = true;
+      els.shareBtn.hidden = true;
+      hideShareToast();
       clearError();
       renderPeople();
       els.setupWrap.classList.add("is-open");
@@ -2453,6 +2811,7 @@
       els.setupWrap.classList.remove("is-open");
       els.edit.hidden = !project;
       els.summaryBtn.hidden = !project;
+      els.shareBtn.hidden = !project;
     }
 
     /* ---- Validation ---- */
@@ -2494,8 +2853,11 @@
       };
     }
 
-    /* ---- Push the project into the sky + header text ---- */
-    function applyProject() {
+    /* ---- Push the project into the sky + header text ----
+       opts.intro: the planets fly in (first start, or a project just loaded) */
+    function applyProject(opts) {
+      focusedPerson = -1;
+      hidePlanetCard();
       if (project) {
         els.skyProject.textContent = project.name;
         els.skyDue.textContent = "due " + formatDue(project.deadline);
@@ -2503,7 +2865,7 @@
         skySummaryBase =
           project.name + ", due " + formatDue(project.deadline) + ". " +
           project.people.length + " people orbiting: " + project.people.join(", ") + ".";
-        sky.setPeople(project.people);
+        sky.setPeople(project.people, { intro: !!(opts && opts.intro) });
       } else {
         els.skyProject.textContent = "no project yet";
         els.skyDue.textContent = "";
@@ -2527,6 +2889,7 @@
       e.preventDefault();
       const next = readForm();
       if (!next) return;
+      const firstStart = !project;
       // Carry tasks over: follow each person to their new spot; tasks of removed people float again
       const newIndex = {};
       next.from.forEach((old, i) => { if (old >= 0) newIndex[old] = i; });
@@ -2540,7 +2903,7 @@
       });
       project = next;
       saveProject(project);
-      applyProject();
+      applyProject({ intro: firstStart });
       closeSetup();
       els.edit.focus({ preventScroll: true });
     });
@@ -2576,6 +2939,8 @@
         els.balance.hidden = true;
         els.balance.classList.remove("is-open");
         els.skySummary.textContent = "";
+        sky.setFinale(false);
+        els.finale.classList.remove("is-visible");
         return;
       }
       const stats = project.people.map((_, i) => {
@@ -2593,8 +2958,12 @@
       els.skyProgress.textContent = pct + "% to dawn";
       const balance = balanceScore(stats.map((s) => s.effort));
       updateBalance(balance);
+      // Finale: every task done -> a constellation, full dawn, "Mission complete."
+      const complete = all > 0 && allDone === all;
+      sky.setFinale(complete);
+      els.finale.classList.toggle("is-visible", complete);
       els.skySummary.textContent = skySummaryBase + " " + allDone + " of " + all + " tasks done, " + pct + "% to dawn." +
-        (balance === null ? "" : " Balance " + balance + " out of 100.");
+        (balance === null ? "" : " Balance " + balance + " out of 100.") + (complete ? " Mission complete." : "");
     }
 
     function sumEffort(list) {
@@ -2813,6 +3182,9 @@
       }
       justMovedId = null;
       launchDelays.clear();
+      applyFocusToCards();
+      if (planetCard.index >= 0) fillPlanetCard(planetCard.index);
+      refreshShareLink();
     }
 
     /* ---- Add a task (button or Enter) ---- */
@@ -3928,13 +4300,468 @@
 
 
     /* =========================================================
+       5d. FOCUS + HOVER CARD
+       Click a planet to focus that person (the rest dim); click it
+       again, click empty sky or press Escape to clear. Hovering a
+       planet (or a long press on touch) shows their tasks.
+       ========================================================= */
+    const TAP_SLOP = 6;              // px a press may move and still count as a click
+    const LONG_PRESS_MS = 450;       // touch: hold this long for the hover card
+    const CARD_LINGER_MS = 1800;     // touch: the card stays this long after lifting
+    const CARD_MAX_TASKS = 8;
+
+    let focusedPerson = -1;
+    let skyPress = null;             // a press on the hero that may become a click
+    const planetCard = { index: -1, source: "", raf: 0, timer: 0, w: 0, h: 0 };
+
+    function setFocus(index, scroll) {
+      if (!project || index >= project.people.length) index = -1;
+      focusedPerson = index;
+      sky.setFocus(index);
+      applyFocusToCards();
+      if (index >= 0 && scroll) scrollCardIntoView(index);
+    }
+
+    function applyFocusToCards() {
+      els.crew.classList.toggle("has-focus", focusedPerson >= 0);
+      els.crew.querySelectorAll(".crew-card").forEach((card) => {
+        card.classList.toggle("is-focus", Number(card.dataset.person) === focusedPerson);
+      });
+    }
+
+    function scrollCardIntoView(index) {
+      const card = els.crew.querySelector('[data-person="' + index + '"]');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+      card.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: r.height > window.innerHeight ? "start" : "nearest"
+      });
+    }
+
+    // Buttons and the balance meter in the hero are not "sky"
+    const isSkyControl = (target) => !!target.closest("button, a, input, .sky__actions, .sky__balance");
+
+    els.sky.addEventListener("pointerdown", (e) => {
+      if (!project || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || isSkyControl(e.target)) return;
+      const i = sky.planetAt(e.clientX, e.clientY);
+      skyPress = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, long: false, timer: 0 };
+      if (e.pointerType !== "mouse") {
+        if (planetCard.source === "touch" && i !== planetCard.index) hidePlanetCard();
+        if (i >= 0) {
+          const press = skyPress;
+          press.timer = setTimeout(() => {
+            if (skyPress !== press || press.moved) return;
+            press.long = true;
+            showPlanetCard(sky.planetAt(press.x, press.y) >= 0 ? sky.planetAt(press.x, press.y) : i, "touch");
+          }, LONG_PRESS_MS);
+        }
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!skyPress || e.pointerId !== skyPress.id || skyPress.moved) return;
+      if (Math.hypot(e.clientX - skyPress.x, e.clientY - skyPress.y) > TAP_SLOP) {
+        skyPress.moved = true;      // a drag or a scroll, not a click
+        clearTimeout(skyPress.timer);
+      }
+    }, { passive: true });
+
+    window.addEventListener("pointerup", (e) => {
+      if (!skyPress || e.pointerId !== skyPress.id) return;
+      const press = skyPress;
+      skyPress = null;
+      clearTimeout(press.timer);
+      if (press.long) { lingerPlanetCard(); return; }
+      if (press.moved || Math.hypot(e.clientX - press.x, e.clientY - press.y) > TAP_SLOP) return;
+      if (document.body.classList.contains("is-dragging")) return;
+      const i = sky.planetAt(e.clientX, e.clientY);
+      if (i >= 0 && i !== focusedPerson) setFocus(i, true);
+      else setFocus(-1);             // the same planet again, or empty sky
+    });
+
+    window.addEventListener("pointercancel", (e) => {
+      if (!skyPress || e.pointerId !== skyPress.id) return;
+      clearTimeout(skyPress.timer);
+      if (skyPress.long) lingerPlanetCard();
+      skyPress = null;
+    });
+
+    // No context menu at the end of a long press on a planet
+    els.sky.addEventListener("contextmenu", (e) => {
+      if ((skyPress && skyPress.long) || planetCard.source === "touch") e.preventDefault();
+    });
+
+    // Clicking the open sky between the page's bubbles also clears focus
+    document.addEventListener("click", (e) => {
+      if (focusedPerson < 0) return;
+      const t = e.target;
+      if (t === document.documentElement || t === document.body || t.matches(".page, .section, .app, .tasks, .crew__grid, .hero")) setFocus(-1);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || summary.dialog.open || !els.sharePrompt.hidden) return;
+      if (focusedPerson >= 0) setFocus(-1);
+      if (planetCard.index >= 0) hidePlanetCard();
+    });
+
+    /* ---- Hover card (mouse / pen) ---- */
+    els.sky.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const busy = !project || document.body.classList.contains("is-dragging") || isSkyControl(e.target);
+      const i = busy ? -1 : sky.planetAt(e.clientX, e.clientY);
+      els.sky.classList.toggle("is-over-planet", i >= 0);
+      if (i >= 0) showPlanetCard(i, "mouse");
+      else if (planetCard.source === "mouse") hidePlanetCard();
+    });
+    els.sky.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "touch") return;
+      els.sky.classList.remove("is-over-planet");
+      if (planetCard.source === "mouse") hidePlanetCard();
+    });
+
+    function showPlanetCard(index, source) {
+      if (!project || index < 0 || index >= project.people.length) return;
+      clearTimeout(planetCard.timer);
+      if (index !== planetCard.index) fillPlanetCard(index);
+      planetCard.index = index;
+      planetCard.source = source;
+      positionPlanetCard();
+      els.planetCard.classList.add("is-visible");
+      if (!planetCard.raf) planetCard.raf = requestAnimationFrame(planetCardFrame);
+    }
+
+    function hidePlanetCard() {
+      clearTimeout(planetCard.timer);
+      cancelAnimationFrame(planetCard.raf);
+      planetCard.raf = 0;
+      planetCard.index = -1;
+      planetCard.source = "";
+      els.planetCard.classList.remove("is-visible");
+    }
+
+    function lingerPlanetCard() {
+      clearTimeout(planetCard.timer);
+      planetCard.timer = setTimeout(hidePlanetCard, CARD_LINGER_MS);
+    }
+
+    function fillPlanetCard(index) {
+      const card = els.planetCard;
+      const name = project.people[index];
+      const mine = project.tasks.filter((t) => t.assignee === index);
+      const done = mine.filter((t) => t.done).length;
+      card.style.setProperty("--c", PLANET_COLORS[index]);
+      card.innerHTML = "";
+
+      const head = document.createElement("div");
+      head.className = "planet-card__head";
+      const title = document.createElement("span");
+      title.className = "planet-card__name";
+      title.textContent = name;
+      const count = document.createElement("span");
+      count.className = "planet-card__count";
+      count.textContent = done + "/" + mine.length;
+      head.append(title, count);
+      card.appendChild(head);
+
+      if (!mine.length) {
+        const empty = document.createElement("p");
+        empty.className = "planet-card__empty";
+        empty.textContent = "No tasks yet";
+        card.appendChild(empty);
+      } else {
+        const list = document.createElement("ul");
+        list.className = "planet-card__tasks";
+        mine.slice(0, CARD_MAX_TASKS).forEach((t) => {
+          const li = document.createElement("li");
+          if (t.done) li.className = "is-done";
+          li.textContent = t.text;
+          list.appendChild(li);
+        });
+        if (mine.length > CARD_MAX_TASKS) {
+          const more = document.createElement("li");
+          more.className = "is-more";
+          more.textContent = "+" + (mine.length - CARD_MAX_TASKS) + " more";
+          list.appendChild(more);
+        }
+        card.appendChild(list);
+      }
+      planetCard.w = card.offsetWidth;
+      planetCard.h = card.offsetHeight;
+    }
+
+    // Beside the planet (right, or left if there's no room), kept inside the hero
+    function positionPlanetCard() {
+      const info = sky.planetInfo(planetCard.index);
+      if (!info) return;
+      const W = els.sky.clientWidth, H = els.sky.clientHeight;
+      const cw = planetCard.w, ch = planetCard.h, gap = 14, pad = 8;
+      let left = info.x + info.r + gap;
+      if (left + cw > W - pad) left = info.x - info.r - gap - cw;
+      left = clamp(left, pad, Math.max(pad, W - cw - pad));
+      const top = clamp(info.y - ch / 2, pad, Math.max(pad, H - ch - pad));
+      els.planetCard.style.transform = "translate3d(" + left.toFixed(1) + "px," + top.toFixed(1) + "px,0)";
+    }
+
+    // Follow the planet every frame. With a still mouse the card stays with its
+    // planet; it goes once the mouse moves off it (see pointermove above).
+    function planetCardFrame() {
+      planetCard.raf = 0;
+      if (planetCard.index < 0) return;
+      if (document.body.classList.contains("is-dragging")) { hidePlanetCard(); return; }
+      positionPlanetCard();
+      planetCard.raf = requestAnimationFrame(planetCardFrame);
+    }
+
+
+    /* =========================================================
+       5e. SHARE LINK
+       The whole project goes in the URL hash (#share=...), deflated
+       and base64url-encoded. The hash never reaches the server.
+       Opening such a link loads a copy (asking first if this device
+       already has a project), then clears the hash.
+       ========================================================= */
+    const SHARE_PREFIX = "#share=";
+    const SHARE_MAX_HASH = 20000;    // ignore anything longer
+    const SHARE_TOAST_MS = 5000;
+    const canDeflate = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+
+    let shareCache = { key: "", link: "" };
+    let shareToastTimer = 0;
+    let pendingShared = null;        // a shared project waiting for "Open" / "Keep mine"
+
+    // Compact form: short keys, tasks as [text, assignee (-1 = none), done (0/1), effort]
+    function shareKeyFor(p) {
+      return JSON.stringify({
+        v: 1, n: p.name, d: p.deadline, p: p.people,
+        t: p.tasks.map((t) => [t.text, t.assignee === null ? -1 : t.assignee, t.done ? 1 : 0, t.effort])
+      });
+    }
+
+    function projectFromShare(o) {
+      if (!o || o.v !== 1 || !Array.isArray(o.t) || !Array.isArray(o.p) || typeof o.n !== "string" || !o.n.trim()) return null;
+      return normalizeProject({
+        name: o.n.trim().slice(0, 60),
+        deadline: o.d,
+        people: o.p.map((s) => (typeof s === "string" ? s.slice(0, 40) : s)),
+        tasks: o.t.filter(Array.isArray).slice(0, 500).map((a) => ({
+          text: a[0],
+          assignee: Number.isInteger(a[1]) && a[1] >= 0 ? a[1] : null,
+          done: a[2] === 1,
+          effort: a[3]
+        }))
+      });
+    }
+
+    function bytesToB64url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function b64urlToBytes(str) {
+      let b64 = str.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    async function pipeBytes(bytes, transform) {
+      const stream = new Blob([bytes]).stream().pipeThrough(transform);
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    // "z" + deflated, or "b" + plain UTF-8 where the browser can't compress
+    async function encodeShare(json) {
+      const bytes = new TextEncoder().encode(json);
+      if (canDeflate) {
+        try { return "z" + bytesToB64url(await pipeBytes(bytes, new CompressionStream("deflate"))); } catch (e) { /* plain below */ }
+      }
+      return "b" + bytesToB64url(bytes);
+    }
+    async function decodeShare(payload) {
+      try {
+        let bytes = b64urlToBytes(payload.slice(1));
+        if (payload[0] === "z") {
+          if (!canDeflate) return null;
+          bytes = await pipeBytes(bytes, new DecompressionStream("deflate"));
+        } else if (payload[0] !== "b") {
+          return null;
+        }
+        if (bytes.length > 500000) return null;
+        return projectFromShare(JSON.parse(new TextDecoder().decode(bytes)));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function pageUrl() {
+      return location.href.split("#")[0];
+    }
+
+    async function shareLinkFor(key) {
+      if (shareCache.key === key && shareCache.link) return shareCache.link;
+      const link = pageUrl() + SHARE_PREFIX + (await encodeShare(key));
+      if (project && shareKeyFor(project) === key) shareCache = { key: key, link: link };
+      return link;
+    }
+
+    // Keep a ready-made link, so Copy can reach the clipboard straight from the click
+    function refreshShareLink() {
+      if (!project) return;
+      const key = shareKeyFor(project);
+      if (key !== shareCache.key) shareLinkFor(key).catch(() => {});
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* try the fallback */ }
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.opacity = "0";
+      area.style.pointerEvents = "none";
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      area.remove();
+      return ok;
+    }
+
+    function showShareToast(ok, link) {
+      const t = els.shareToast;
+      t.innerHTML = "";
+      const msg = document.createElement("p");
+      msg.textContent = ok
+        ? "Link copied. Anyone with it can open a copy of this project."
+        : "Couldn't copy automatically. Copy this link:";
+      t.appendChild(msg);
+      if (!ok) {
+        const input = document.createElement("input");
+        input.className = "input share-toast__link";
+        input.readOnly = true;
+        input.value = link;
+        input.setAttribute("aria-label", "Share link");
+        t.appendChild(input);
+        setTimeout(() => { input.focus({ preventScroll: true }); input.select(); }, 0);
+      }
+      const note = document.createElement("p");
+      note.className = "share-toast__note";
+      note.textContent = "Shared links are a snapshot. Changes don't sync between people.";
+      t.appendChild(note);
+      t.setAttribute("aria-hidden", "false");
+      t.classList.add("is-visible");
+      els.shareStatus.textContent = msg.textContent + " " + note.textContent;
+      clearTimeout(shareToastTimer);
+      shareToastTimer = setTimeout(hideShareToast, ok ? SHARE_TOAST_MS : SHARE_TOAST_MS * 3);
+    }
+
+    function hideShareToast() {
+      clearTimeout(shareToastTimer);
+      els.shareToast.classList.remove("is-visible");
+      els.shareToast.setAttribute("aria-hidden", "true");
+    }
+
+    els.shareBtn.addEventListener("click", async () => {
+      if (!project) return;
+      let link = "";
+      try { link = await shareLinkFor(shareKeyFor(project)); } catch (e) { return; }
+      const ok = await copyText(link);
+      showShareToast(ok, link);
+    });
+
+    // Clicking elsewhere tucks the message away
+    document.addEventListener("pointerdown", (e) => {
+      if (els.shareToast.classList.contains("is-visible") && !els.shareToast.contains(e.target) && !els.shareBtn.contains(e.target)) hideShareToast();
+    });
+
+    /* ---- Opening a shared link ---- */
+    function readShareHash() {
+      const h = location.hash;
+      return h.startsWith(SHARE_PREFIX) && h.length <= SHARE_MAX_HASH ? h.slice(SHARE_PREFIX.length) : null;
+    }
+
+    function clearShareHash() {
+      if (location.hash) history.replaceState(history.state, "", pageUrl());
+    }
+
+    function loadSharedProject(shared) {
+      project = shared;
+      saveProject(project);
+      clearShareHash();
+      closeSharePrompt();
+      if (summary.dialog.open) summary.dialog.close();
+      applyProject({ intro: true });
+      closeSetup();
+    }
+
+    function openSharePrompt(shared) {
+      pendingShared = shared;
+      els.sharePrompt.hidden = false;
+      els.shareOpen.focus({ preventScroll: true });
+    }
+
+    function closeSharePrompt() {
+      pendingShared = null;
+      els.sharePrompt.hidden = true;
+    }
+
+    // Returns true if the hash held a shared project
+    async function checkShareHash() {
+      const payload = readShareHash();
+      if (!payload) return false;
+      const shared = await decodeShare(payload);
+      if (!shared) { clearShareHash(); return false; }
+      if (!project) loadSharedProject(shared);
+      else openSharePrompt(shared);
+      return true;
+    }
+
+    els.shareOpen.addEventListener("click", () => {
+      if (pendingShared) loadSharedProject(pendingShared);
+    });
+    els.shareKeep.addEventListener("click", () => {
+      closeSharePrompt();
+      clearShareHash();
+    });
+    els.sharePrompt.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeSharePrompt(); clearShareHash(); }
+    });
+
+    // A share link pasted into this tab's address bar
+    window.addEventListener("hashchange", () => { checkShareHash(); });
+
+
+    /* =========================================================
        6. START UP
        ========================================================= */
-    applyProject();
-    if (project) {
-      closeSetup();          // show the saved sky straight away
+    function startUp() {
+      applyProject({ intro: !!project });   // a saved sky flies in
+      if (project) {
+        closeSetup();          // show the saved sky straight away
+      } else {
+        openSetup();           // first visit: show the setup panel
+      }
+    }
+
+    if (readShareHash() && !project) {
+      // A shared link on a fresh device: decode it first (a few ms), then start with it
+      decodeShare(readShareHash()).then((shared) => {
+        if (shared) { project = shared; saveProject(project); }
+        clearShareHash();
+        startUp();
+      });
     } else {
-      openSetup();           // first visit: show the setup panel
+      startUp();
+      checkShareHash();        // already has a project: ask before replacing it
     }
   })();
   </script>
