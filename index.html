@@ -394,9 +394,20 @@
       white-space: nowrap;
     }
 
-    .sky__edit {
+    /* Mission summary + Edit project: a row on wider screens, stacked on phones */
+    .sky__actions {
       position: absolute;
       top: 14px; right: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    @media (min-width: 600px) {
+      .sky__actions { flex-direction: row; align-items: center; gap: 8px; }
+    }
+
+    .sky__edit {
       background: rgba(15, 11, 36, 0.45);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
@@ -404,9 +415,18 @@
     }
     .sky__edit[hidden] { display: block; opacity: 0; visibility: hidden; pointer-events: none; }
 
+    .sky__summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(237, 232, 255, 0.86);
+    }
+    .sky__summary[hidden] { display: inline-flex; }
+    .sky__summary svg { width: 13px; height: 13px; flex: none; color: var(--sun); }
+
     .sky__progress {
       position: absolute;
-      top: 54px; right: 16px;
+      top: 88px; right: 16px;
       margin: 0;
       font-family: var(--font-mono);
       font-size: 11px;
@@ -422,7 +442,7 @@
     /* Balance meter: an eclipse that lines up when the work is split evenly */
     .sky__balance {
       position: absolute;
-      top: 74px; right: 12px;
+      top: 108px; right: 12px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -472,6 +492,14 @@
       .sky__balance:hover .sky__balance-tip { opacity: 1; transform: none; }
     }
 
+    /* leave room for the buttons on the right */
+    .sky__title { max-width: calc(100% - 162px); }
+    @media (min-width: 600px) {
+      .sky__title { max-width: calc(100% - 280px); }
+      .sky__progress { top: 54px; }
+      .sky__balance { top: 74px; }
+    }
+
     .sky__empty {
       position: absolute;
       left: 0; right: 0; bottom: 18px;
@@ -491,7 +519,8 @@
       .sky__title { top: 22px; left: 26px; }
       .sky__wordmark { font-size: 36px; }
       .sky__meta { font-size: 13px; }
-      .sky__edit { top: 20px; right: 20px; }
+      .sky__actions { top: 20px; right: 20px; }
+      .sky__title { max-width: calc(100% - 300px); }
       .sky__progress { top: 62px; right: 22px; }
       .sky__balance { top: 82px; right: 18px; }
     }
@@ -998,6 +1027,207 @@
     body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 
     /* =========================================================
+       6c. MISSION SUMMARY
+       A shareable card styled like the sky. The "Download image"
+       button redraws this same layout on a canvas (see section 5c
+       of the script), so keep the sizes here and there in step.
+       ========================================================= */
+    html.is-locked { overflow: hidden; }
+
+    .summary-dialog {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .summary-dialog::backdrop {
+      background: rgba(8, 6, 20, 0.74);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .summary-dialog[open]::backdrop { animation: summary-fade 420ms var(--ease) both; }
+    .summary-dialog[open] .summary { animation: summary-in 520ms var(--ease) both; }
+    .summary-dialog.is-closing::backdrop { animation: summary-fade 220ms ease reverse both; }
+    .summary-dialog.is-closing .summary { animation: summary-out 220ms ease both; }
+    @keyframes summary-fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes summary-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes summary-out {
+      from { opacity: 1; transform: none; }
+      to   { opacity: 0; transform: translateY(6px) scale(0.99); }
+    }
+
+    .summary-layer {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 20px 16px 28px;
+    }
+    .summary {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      gap: 12px;
+    }
+    .summary__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .summary__kicker { margin: 0; }
+    .summary__close { background: rgba(255, 255, 255, 0.035); }
+
+    .summary-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px;
+      border-radius: 18px;
+      border: 1px solid rgba(190, 180, 255, 0.14);
+      background:
+        radial-gradient(120% 55% at 50% 0%, rgba(156, 140, 255, 0.10), transparent 70%),
+        var(--sky);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 60px rgba(255, 217, 160, 0.05);
+    }
+    .summary-card__stars {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .summary-card > :not(.summary-card__stars) { position: relative; }
+
+    .summary-card__name {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+    .summary-card__due {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+    .summary-card__system {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      margin: 18px 0 14px;
+    }
+
+    .summary-crew { list-style: none; margin: 0; padding: 0; }
+    .summary-crew li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      line-height: 20px;
+      border-top: 1px solid rgba(190, 180, 255, 0.08);
+    }
+    .summary-crew li:last-child { border-bottom: 1px solid rgba(190, 180, 255, 0.08); }
+    .summary-crew__dot {
+      width: 10px; height: 10px;
+      flex: none;
+      border-radius: 50%;
+    }
+    .summary-crew__dot.is-ghost { background: transparent !important; border: 1.5px dashed currentColor; box-shadow: none !important; }
+    .summary-crew__dot.is-idle { opacity: 0.35; box-shadow: none !important; }
+    .summary-crew__name {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .summary-crew__done,
+    .summary-crew__share {
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .summary-crew__done { color: var(--muted); }
+    .summary-crew__share { min-width: 13.2ch; }
+
+    .summary-stats {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .summary-stat__value {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-serif);
+      font-size: 34px;
+      line-height: 34px;
+    }
+    .summary-stat__value small {
+      align-self: flex-end;
+      margin-left: -5px;
+      padding-bottom: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1;
+      color: var(--muted);
+    }
+    .summary-stat__value svg { width: 30px; height: 18px; flex: none; overflow: visible; }
+    .summary-stat__label {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 15px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .summary-stat--dawn { text-align: right; }
+    .summary-stat--dawn .summary-stat__value { justify-content: flex-end; }
+
+    .summary-card__foot {
+      margin: 22px 0 0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 14px;
+      letter-spacing: 0.14em;
+      text-align: center;
+      color: rgba(141, 134, 179, 0.75);
+    }
+
+    .summary__actions { display: flex; gap: 10px; }
+    .summary__actions .btn { flex: 1 1 0; min-width: 0; }
+    .summary__copy {
+      background: rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    @media (max-width: 479px) {
+      .summary-card { padding: 20px; }
+      .summary-card__name { font-size: 30px; }
+      .summary-crew__done, .summary-crew__share { font-size: 11px; }
+      .summary-stat__value { font-size: 30px; line-height: 30px; }
+    }
+
+    /* =========================================================
        7. REDUCED MOTION
        (The JS also slows the orbits and stops twinkle/parallax.)
        ========================================================= */
@@ -1087,7 +1317,13 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
+          <div class="sky__actions">
+            <button type="button" class="btn btn--small sky__edit sky__summary" id="summary-btn" aria-haspopup="dialog" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><ellipse cx="8" cy="8" rx="6.6" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7" transform="rotate(-18 8 8)"/></svg>
+              Mission summary
+            </button>
+            <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
+          </div>
 
           <p class="sky__progress" id="sky-progress" aria-hidden="true" hidden>0% to dawn</p>
 
@@ -1184,6 +1420,51 @@
        FOOTER
        ===================================================== -->
   <footer class="footer">Made by [MY NAME]</footer>
+
+  <!-- =====================================================
+       MISSION SUMMARY (opens from the sky's "Mission summary" button)
+       ===================================================== -->
+  <dialog class="summary-dialog" id="summary-dialog" aria-labelledby="summary-title">
+    <div class="summary-layer" id="summary-layer">
+      <div class="summary">
+        <div class="summary__head">
+          <p class="kicker summary__kicker" id="summary-title">Mission summary</p>
+          <button type="button" class="btn btn--small summary__close" id="summary-close">Close</button>
+        </div>
+
+        <article class="summary-card" id="summary-card">
+          <canvas class="summary-card__stars" id="summary-stars" aria-hidden="true"></canvas>
+          <h3 class="summary-card__name" id="summary-name"></h3>
+          <p class="summary-card__due" id="summary-due"></p>
+          <canvas class="summary-card__system" id="summary-system" role="img"></canvas>
+          <ul class="summary-crew" id="summary-crew" aria-label="The crew"></ul>
+          <div class="summary-stats">
+            <div class="summary-stat">
+              <div class="summary-stat__value">
+                <svg viewBox="0 0 26 16" aria-hidden="true">
+                  <circle cx="9" cy="8" r="6" fill="#FFD9A0"/>
+                  <circle id="summary-moon" cx="9" cy="8" r="5.1" fill="#0F0B24" stroke="rgba(190,180,255,0.35)" stroke-width="0.6"/>
+                </svg>
+                <span id="summary-balance">—</span><small id="summary-balance-max">/100</small>
+              </div>
+              <div class="summary-stat__label">Balance</div>
+            </div>
+            <div class="summary-stat summary-stat--dawn">
+              <div class="summary-stat__value" id="summary-dawn">0%</div>
+              <div class="summary-stat__label">to dawn</div>
+            </div>
+          </div>
+          <p class="summary-card__foot">made with orbit</p>
+        </article>
+
+        <div class="summary__actions">
+          <button type="button" class="btn btn--primary" id="summary-download" autofocus>Download image</button>
+          <button type="button" class="btn summary__copy" id="summary-copy">Copy summary</button>
+        </div>
+        <p class="visually-hidden" id="summary-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
 
 
   <script>
@@ -1895,6 +2176,7 @@
       balanceScore: $("sky-balance-score"),
       divide: $("divide-btn"),
       edit: $("edit-btn"),
+      summaryBtn: $("summary-btn"),
       tasks: $("tasks"),
       pool: $("tasks-pool"),
       taskForm: $("task-form"),
@@ -1984,6 +2266,7 @@
       els.start.textContent = editing ? "Save" : "Start";
       els.cancel.hidden = !editing;
       els.edit.hidden = true;
+      els.summaryBtn.hidden = true;
       clearError();
       renderPeople();
       els.setupWrap.classList.add("is-open");
@@ -1995,6 +2278,7 @@
     function closeSetup() {
       els.setupWrap.classList.remove("is-open");
       els.edit.hidden = !project;
+      els.summaryBtn.hidden = !project;
     }
 
     /* ---- Validation ---- */
@@ -2782,6 +3066,669 @@
       window.addEventListener("click", eat, { capture: true, once: true });
       setTimeout(() => window.removeEventListener("click", eat, { capture: true }), 0);
     }
+
+
+    /* =========================================================
+       5c. MISSION SUMMARY
+       A still snapshot of the project: the solar system, the crew,
+       balance and progress. "Download image" redraws the card on a
+       canvas with the same sizes as the CSS in section 6c.
+       ========================================================= */
+    const SUMMARY_IMAGE_WIDTH = 440;   // CSS px; exported at 2x
+    const SUMMARY_IMAGE_SCALE = 2;
+    const SUMMARY_CLOSE_MS = 220;      // matches the closing animation
+
+    const summary = {
+      dialog: $("summary-dialog"),
+      layer: $("summary-layer"),
+      card: $("summary-card"),
+      stars: $("summary-stars"),
+      name: $("summary-name"),
+      due: $("summary-due"),
+      system: $("summary-system"),
+      crew: $("summary-crew"),
+      moon: $("summary-moon"),
+      balance: $("summary-balance"),
+      balanceMax: $("summary-balance-max"),
+      dawn: $("summary-dawn"),
+      close: $("summary-close"),
+      download: $("summary-download"),
+      copy: $("summary-copy"),
+      status: $("summary-status")
+    };
+    let summaryData = null;
+    let copyTimer = 0;
+
+    /* ---- Seeded randomness, so the stars are the same on screen and in the image ---- */
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    function seededRandom(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Whole-number percentages that always add up to 100 (largest remainder)
+    function sharePercents(values) {
+      const total = values.reduce((a, b) => a + b, 0);
+      if (!total) return values.map(() => 0);
+      const raw = values.map((v) => (v / total) * 100);
+      const out = raw.map(Math.floor);
+      let left = 100 - out.reduce((a, b) => a + b, 0);
+      raw.map((v, i) => ({ i: i, rest: v - Math.floor(v) }))
+        .sort((a, b) => b.rest - a.rest || a.i - b.i)
+        .forEach((x) => { if (left > 0) { out[x.i] += 1; left -= 1; } });
+      return out;
+    }
+
+    // "2026-12-18" -> "Fri Dec 18"
+    function formatDueShort(iso) {
+      const d = parseDate(iso);
+      return d.toLocaleDateString("en-US", { weekday: "short" }) + " " +
+        d.toLocaleDateString("en-US", { month: "short" }) + " " + d.getDate();
+    }
+
+    function collectSummary() {
+      const people = project.people.map((name, i) => {
+        const mine = project.tasks.filter((t) => t.assignee === i);
+        const done = mine.filter((t) => t.done).length;
+        return { name: name, color: PLANET_COLORS[i], total: mine.length, done: done, effort: sumEffort(mine) };
+      });
+      const shares = sharePercents(people.map((p) => p.effort));
+      people.forEach((p, i) => { p.share = shares[i]; });
+      const all = project.tasks.length;
+      const allDone = project.tasks.filter((t) => t.done).length;
+      const progress = all ? allDone / all : 0;
+      return {
+        name: project.name,
+        due: "due " + formatDue(project.deadline),
+        dueShort: "due " + formatDueShort(project.deadline),
+        people: people,
+        progress: progress,
+        dawnPct: Math.round(progress * 100),
+        balance: balanceScore(people.map((p) => p.effort)),
+        seed: hashString(project.name + "|" + project.deadline)
+      };
+    }
+
+    /* ---- Drawing (shared by the card on screen and the image) ---- */
+    function drawCardBackground(ctx, w, h) {
+      ctx.fillStyle = "#0F0B24";
+      ctx.fillRect(0, 0, w, h);
+      // radial-gradient(120% 55% at 50% 0%, rgba(156,140,255,0.10), transparent 70%)
+      const rx = w * 1.2, ry = h * 0.55;
+      ctx.save();
+      ctx.translate(w / 2, 0);
+      ctx.scale(rx / ry, 1);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
+      g.addColorStop(0, "rgba(156,140,255,0.10)");
+      g.addColorStop(0.7, "rgba(156,140,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(-w, 0, w * 2 * (ry / rx) + w, h);
+      ctx.restore();
+    }
+
+    function drawCardStars(ctx, w, h, seed) {
+      const rnd = seededRandom(seed);
+      const tints = ["#EDE8FF", "#EDE8FF", "#C9C2F0", "#FFE9CC"];
+      const count = Math.round((w * h) / 1500);
+      for (let i = 0; i < count; i++) {
+        const x = rnd() * w, y = rnd() * h;
+        const bright = rnd() < 0.14;
+        const r = bright ? 0.8 + rnd() * 0.6 : 0.3 + rnd() * 0.5;
+        const a = bright ? 0.45 + rnd() * 0.35 : 0.15 + rnd() * 0.35;
+        const tint = tints[Math.floor(rnd() * tints.length)];
+        ctx.globalAlpha = a;
+        ctx.fillStyle = tint;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // The solar system, frozen: rings, the sun, a planet per person
+    // (size = effort, distance = share of their tasks done)
+    function drawSystem(ctx, x0, y0, w, h, people, progress) {
+      const cx = x0 + w / 2, cy = y0 + h / 2;
+      const bx = w / 2 - 12;
+      const by = Math.min(h / 2 - 8, bx * 0.62);
+      const k = clamp(h / 300, 0.45, 1);             // planets scale with the snapshot
+
+      ctx.lineWidth = 1;
+      [0.38, 0.66, ORBIT_OUTER].forEach((f, i) => {
+        ctx.strokeStyle = "rgba(190,180,255," + (0.13 - i * 0.025) + ")";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, bx * f, by * f, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      const sunR = clamp(by * 0.38 * 0.5, 8, 22);
+      const n = Math.max(people.length, 1);
+      const planets = people.map((p, i) => {
+        const angle = (i / n) * Math.PI * 2 + 0.4;
+        const size = Math.min(PLANET_BASE + PLANET_PER_EFFORT * p.effort, PLANET_MAX) * k;
+        const r = size / 2;
+        const orbit = p.total ? ORBIT_OUTER - (ORBIT_OUTER - ORBIT_INNER) * (p.done / p.total) : ORBIT_OUTER;
+        let rx = bx * orbit, ry = by * orbit;
+        const maxRy = h / 2 - r - 3;
+        const minRy = Math.min(sunR + r + 5, maxRy);
+        const fit = clamp(ry, minRy, maxRy) / ry;
+        rx = Math.min(rx * fit, w / 2 - r - 3);
+        ry *= fit;
+        return {
+          x: cx + Math.cos(angle) * rx, y: cy + Math.sin(angle) * ry, r: r,
+          front: Math.sin(angle) >= 0, color: p.color,
+          ghost: p.total > 0 && p.done === 0, idle: p.total === 0
+        };
+      });
+
+      planets.forEach((p) => { if (!p.front) drawSnapshotPlanet(ctx, p, cx, cy); });
+      drawSnapshotSun(ctx, cx, cy, sunR, progress);
+      planets.forEach((p) => { if (p.front) drawSnapshotPlanet(ctx, p, cx, cy); });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawSnapshotSun(ctx, cx, cy, r, dawn) {
+      const glowR = r * (3.4 + dawn * 2.8);
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.6, cx, cy, glowR);
+      glow.addColorStop(0, "rgba(255,217,160," + (0.32 + dawn * 0.33) + ")");
+      glow.addColorStop(0.45, "rgba(255,217,160," + (0.08 + dawn * 0.14) + ")");
+      glow.addColorStop(1, "rgba(255,217,160,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+      ctx.fill();
+      const body = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+      body.addColorStop(0, "#FFF4E3");
+      body.addColorStop(0.55, "#FFD9A0");
+      body.addColorStop(1, "#F3C285");
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawSnapshotPlanet(ctx, p, cx, cy) {
+      const x = p.x, y = p.y, r = p.r;
+      if (p.ghost) {
+        const circ = Math.PI * 2 * r;
+        const dashes = Math.max(6, Math.round(circ / 6));
+        const seg = circ / dashes;
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([seg * 0.6, seg * 0.4]);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        return;
+      }
+      ctx.globalAlpha = p.idle ? 0.3 : 1;
+      const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 2.4);
+      glow.addColorStop(0, rgba(p.color, 0.35));
+      glow.addColorStop(1, rgba(p.color, 0));
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      const dx = cx - x, dy = cy - y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const shade = ctx.createLinearGradient(x + ux * r, y + uy * r, x - ux * r, y - uy * r);
+      shade.addColorStop(0, "rgba(255,255,255,0.28)");
+      shade.addColorStop(0.45, "rgba(255,255,255,0)");
+      shade.addColorStop(1, "rgba(15,11,36,0.42)");
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    // Size a canvas to its CSS box (crisp on retina) and return a context in CSS px
+    function fitCanvas(canvas) {
+      const w = Math.max(1, Math.round(canvas.clientWidth));
+      const h = Math.max(1, Math.round(canvas.clientHeight));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    /* ---- The card on screen ---- */
+    function moonShift(score) {
+      return score === null ? BALANCE_MAX_SHIFT : (1 - score / 100) * BALANCE_MAX_SHIFT;
+    }
+
+    function fillSummaryCard(d) {
+      summary.name.textContent = d.name;
+      summary.due.textContent = d.due;
+      summary.crew.innerHTML = "";
+      d.people.forEach((p) => {
+        const li = document.createElement("li");
+        const dot = document.createElement("span");
+        dot.className = "summary-crew__dot" + (p.total > 0 && p.done === 0 ? " is-ghost" : p.total === 0 ? " is-idle" : "");
+        dot.style.color = p.color;
+        dot.style.background = p.color;
+        dot.style.boxShadow = "0 0 8px " + rgba(p.color, 0.45);
+        const name = document.createElement("span");
+        name.className = "summary-crew__name";
+        name.textContent = p.name;
+        name.title = p.name;
+        const done = document.createElement("span");
+        done.className = "summary-crew__done";
+        done.textContent = p.done + "/" + p.total + " done";
+        const share = document.createElement("span");
+        share.className = "summary-crew__share";
+        share.textContent = p.share + "% of effort";
+        li.append(dot, name, done, share);
+        li.setAttribute("aria-label", p.name + ": " + p.done + " of " + p.total + " tasks done, " + p.share + "% of the effort");
+        summary.crew.appendChild(li);
+      });
+      summary.balance.textContent = d.balance === null ? "—" : String(d.balance);
+      summary.balanceMax.hidden = d.balance === null;
+      summary.moon.setAttribute("transform", "translate(" + moonShift(d.balance).toFixed(2) + " 0)");
+      summary.moon.style.opacity = d.balance === null ? "0.55" : "1";
+      summary.dawn.textContent = d.dawnPct + "%";
+      summary.system.setAttribute("aria-label",
+        "Solar system snapshot. " + d.people.map((p) =>
+          p.name + (p.total === 0 ? " has no tasks" : p.done === 0 ? " has not finished a task yet" : " is " + Math.round((p.done / p.total) * 100) + "% done")
+        ).join(". ") + ".");
+    }
+
+    function drawSummaryCanvases() {
+      if (!summaryData || !summary.dialog.open) return;
+      const bg = fitCanvas(summary.stars);
+      bg.ctx.clearRect(0, 0, bg.w, bg.h);
+      drawCardStars(bg.ctx, bg.w, bg.h, summaryData.seed);
+      const sys = fitCanvas(summary.system);
+      sys.ctx.clearRect(0, 0, sys.w, sys.h);
+      drawSystem(sys.ctx, 0, 0, sys.w, sys.h, summaryData.people, summaryData.progress);
+    }
+
+    /* ---- Open / close ---- */
+    function openSummary() {
+      if (!project || summary.dialog.open) return;
+      summaryData = collectSummary();
+      fillSummaryCard(summaryData);
+      resetCopyButton();
+      summary.dialog.classList.remove("is-closing");
+      document.documentElement.classList.add("is-locked");
+      summary.dialog.showModal();
+      summary.layer.scrollTop = 0;
+      summary.dialog.scrollTop = 0;
+      drawSummaryCanvases();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSummaryCanvases);
+    }
+
+    function closeSummary() {
+      if (!summary.dialog.open || summary.dialog.classList.contains("is-closing")) return;
+      summary.dialog.classList.add("is-closing");
+      setTimeout(() => {
+        summary.dialog.classList.remove("is-closing");
+        summary.dialog.close();
+      }, prefersReducedMotion() ? 0 : SUMMARY_CLOSE_MS);
+    }
+
+    summary.dialog.addEventListener("close", () => {
+      document.documentElement.classList.remove("is-locked");
+      clearTimeout(copyTimer);
+      if (!els.summaryBtn.hidden) els.summaryBtn.focus({ preventScroll: true });
+    });
+
+    // Escape: close with the same fade as the Close button
+    summary.dialog.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      closeSummary();
+    });
+
+    // Click outside the card (on the dimmed backdrop) closes it.
+    // Only when the press started outside too, so a text selection that ends there doesn't.
+    let pressedOutside = false;
+    const isOutside = (target) => target === summary.dialog || target === summary.layer;
+    summary.dialog.addEventListener("pointerdown", (e) => { pressedOutside = isOutside(e.target); });
+    summary.dialog.addEventListener("click", (e) => {
+      if (pressedOutside && isOutside(e.target)) closeSummary();
+      pressedOutside = false;
+    });
+
+    els.summaryBtn.addEventListener("click", openSummary);
+    summary.close.addEventListener("click", closeSummary);
+    window.addEventListener("resize", () => { if (summary.dialog.open) drawSummaryCanvases(); });
+
+    /* ---- Copy summary (plain text) ---- */
+    function summaryText(d) {
+      const lines = [d.name + " · " + d.dueShort];
+      d.people.forEach((p) => lines.push(p.name + " " + p.done + "/" + p.total + " · " + p.share + "% of effort"));
+      lines.push("Balance " + (d.balance === null ? "—" : d.balance + "/100") + " · " + d.dawnPct + "% to dawn");
+      return lines.join("\n");
+    }
+
+    function copyFallback(text) {
+      // the rest of the page is inert while the dialog is open, so the helper lives inside it
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      area.style.pointerEvents = "none";
+      summary.dialog.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      area.remove();
+      summary.copy.focus({ preventScroll: true });
+      return ok;
+    }
+
+    function resetCopyButton() {
+      clearTimeout(copyTimer);
+      summary.copy.textContent = "Copy summary";
+    }
+
+    summary.copy.addEventListener("click", async () => {
+      if (!summaryData) return;
+      const text = summaryText(summaryData);
+      let ok = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch (e) { ok = false; }
+      if (!ok) ok = copyFallback(text);
+      clearTimeout(copyTimer);
+      summary.copy.textContent = ok ? "Copied" : "Couldn't copy";
+      summary.status.textContent = ok ? "Summary copied to the clipboard." : "Couldn't copy the summary.";
+      copyTimer = setTimeout(() => {
+        summary.copy.textContent = "Copy summary";
+        summary.status.textContent = "";
+      }, 1600);
+    });
+
+    /* ---- Download image: the card, redrawn on a canvas ---- */
+    const IMG_FONTS = {
+      name: '400 36px "Instrument Serif", Georgia, serif',
+      due: '400 13px Inter, system-ui, sans-serif',
+      person: '500 14px Inter, system-ui, sans-serif',
+      mono: '400 11.5px "Space Mono", ui-monospace, Menlo, monospace',
+      stat: '400 34px "Instrument Serif", Georgia, serif',
+      statSmall: '400 12px "Space Mono", ui-monospace, Menlo, monospace',
+      label: '400 10.5px "Space Mono", ui-monospace, Menlo, monospace',
+      foot: '400 10px "Space Mono", ui-monospace, Menlo, monospace'
+    };
+
+    function loadImageFonts() {
+      if (!document.fonts || !document.fonts.load) return Promise.resolve();
+      const loads = Object.keys(IMG_FONTS).map((k) => document.fonts.load(IMG_FONTS[k]).catch(() => null));
+      const timeout = new Promise((resolve) => setTimeout(resolve, 2500));
+      return Promise.race([Promise.all(loads), timeout]);
+    }
+
+    function setSpacing(ctx, px) {
+      if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px";
+    }
+
+    // Draw text so it sits in a CSS-style line box (top + line height)
+    function textInLine(ctx, text, x, top, lineHeight) {
+      const m = ctx.measureText(text);
+      if (typeof m.fontBoundingBoxAscent === "number" && m.fontBoundingBoxAscent > 0) {
+        const a = m.fontBoundingBoxAscent, dsc = m.fontBoundingBoxDescent;
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(text, x, top + (lineHeight - (a + dsc)) / 2 + a);
+      } else {
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x, top + lineHeight / 2);
+      }
+    }
+
+    function ellipsize(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let lo = 0, hi = text.length;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (ctx.measureText(text.slice(0, mid).trimEnd() + "…").width <= maxW) lo = mid; else hi = mid - 1;
+      }
+      return text.slice(0, lo).trimEnd() + "…";
+    }
+
+    // Word wrap (breaking long words too), at most maxLines lines
+    function wrapLines(ctx, text, maxW, maxLines) {
+      const words = text.split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      const push = (l) => { lines.push(l); };
+      words.forEach((word) => {
+        let w = word;
+        while (ctx.measureText(w).width > maxW) {
+          // break an over-long word
+          let cut = w.length - 1;
+          while (cut > 1 && ctx.measureText((line ? line + " " : "") + w.slice(0, cut)).width > maxW) cut--;
+          if (line && ctx.measureText(line + " " + w.slice(0, cut)).width > maxW) { push(line); line = ""; continue; }
+          push((line ? line + " " : "") + w.slice(0, cut));
+          line = "";
+          w = w.slice(cut);
+        }
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width <= maxW) line = test;
+        else { push(line); line = w; }
+      });
+      if (line) push(line);
+      if (lines.length > maxLines) {
+        const kept = lines.slice(0, maxLines);
+        kept[maxLines - 1] = ellipsize(ctx, kept[maxLines - 1] + " " + lines.slice(maxLines).join(" "), maxW);
+        return kept;
+      }
+      return lines.length ? lines : [""];
+    }
+
+    function roundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderSummaryImage(d) {
+      const W = SUMMARY_IMAGE_WIDTH, P = 26, S = SUMMARY_IMAGE_SCALE;
+      const inner = W - P * 2;
+      const NAME_LH = 36 * 1.1, ROW_H = 37, STAT_LH = 34;
+      const muted = "#8d86b3", text = "#EDE8FF";
+
+      // Measure first (the height depends on the name and the crew)
+      const measure = document.createElement("canvas").getContext("2d");
+      measure.font = IMG_FONTS.name;
+      const nameLines = wrapLines(measure, d.name, inner, 3);
+
+      let y = P;
+      const nameTop = y;            y += nameLines.length * NAME_LH;
+      const dueTop = y + 6;         y = dueTop + 20;
+      const sysTop = y + 18;        const sysH = inner / 2; y = sysTop + sysH + 14;
+      const rowsTop = y;            y += d.people.length * ROW_H + 1;
+      const statsTop = y + 20;      y = statsTop + STAT_LH + 6 + 15;
+      const footTop = y + 22;       y = footTop + 14 + P;
+      const H = Math.ceil(y);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W * S;
+      canvas.height = H * S;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(S, S);
+
+      // Card: rounded, with the sky's colour, glow and stars
+      ctx.save();
+      roundedRect(ctx, 0, 0, W, H, 18);
+      ctx.clip();
+      drawCardBackground(ctx, W, H);
+      drawCardStars(ctx, W, H, d.seed);
+      ctx.restore();
+      roundedRect(ctx, 0.5, 0.5, W - 1, H - 1, 17.5);
+      ctx.strokeStyle = "rgba(190,180,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      setSpacing(ctx, 0.18);   // h3 letter-spacing: 0.005em
+      ctx.font = IMG_FONTS.name;
+      ctx.fillStyle = text;
+      nameLines.forEach((line, i) => textInLine(ctx, line, P, nameTop + i * NAME_LH, NAME_LH));
+      setSpacing(ctx, 0);
+
+      ctx.font = IMG_FONTS.due;
+      ctx.fillStyle = muted;
+      textInLine(ctx, ellipsize(ctx, d.due, inner), P, dueTop, 20);
+
+      drawSystem(ctx, P, sysTop, inner, sysH, d.people, d.progress);
+
+      // The crew
+      const hair = "rgba(190,180,255,0.08)";
+      d.people.forEach((p, i) => {
+        const top = rowsTop + i * ROW_H;
+        ctx.fillStyle = hair;
+        ctx.fillRect(P, top, inner, 1);
+        const lineTop = top + 1 + 8;
+        const mid = lineTop + 10;
+
+        // dot: solid, dashed ghost, or faint
+        const ghost = p.total > 0 && p.done === 0;
+        if (ghost) {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([2.2, 1.6]);
+          ctx.beginPath();
+          ctx.arc(P + 5, mid, 4.25, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else {
+          ctx.globalAlpha = p.total === 0 ? 0.35 : 1;
+          if (p.total > 0) { ctx.shadowColor = rgba(p.color, 0.45); ctx.shadowBlur = 8 * S; }
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(P + 5, mid, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = "transparent";
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.font = IMG_FONTS.mono;
+        const shareText = p.share + "% of effort";
+        const shareW = Math.max(ctx.measureText(shareText).width, ctx.measureText("0").width * 13.2);   // min-width: 13.2ch
+        const doneText = p.done + "/" + p.total + " done";
+        const doneW = ctx.measureText(doneText).width;
+        ctx.textAlign = "right";
+        ctx.fillStyle = text;
+        textInLine(ctx, shareText, P + inner, lineTop, 20);
+        ctx.fillStyle = muted;
+        textInLine(ctx, doneText, P + inner - shareW - 10, lineTop, 20);
+        ctx.textAlign = "left";
+
+        const nameX = P + 20;
+        const nameMax = inner - 20 - 10 - doneW - 10 - shareW;
+        ctx.font = IMG_FONTS.person;
+        ctx.fillStyle = text;
+        textInLine(ctx, ellipsize(ctx, p.name, nameMax), nameX, lineTop, 20);
+      });
+      if (d.people.length) {
+        ctx.fillStyle = hair;
+        ctx.fillRect(P, rowsTop + d.people.length * ROW_H, inner, 1);
+      }
+
+      // Balance (with the eclipse) and dawn
+      const iconW = 30, iconH = 18, iconTop = statsTop + (STAT_LH - iconH) / 2;
+      ctx.save();
+      ctx.translate(P, iconTop);
+      ctx.scale(iconW / 26, iconH / 16);
+      ctx.fillStyle = "#FFD9A0";
+      ctx.beginPath(); ctx.arc(9, 8, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = d.balance === null ? 0.55 : 1;
+      const mx = 9 + moonShift(d.balance);
+      ctx.fillStyle = "#0F0B24";
+      ctx.beginPath(); ctx.arc(mx, 8, 5.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(190,180,255,0.35)";
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.font = IMG_FONTS.stat;
+      ctx.fillStyle = text;
+      const scoreText = d.balance === null ? "—" : String(d.balance);
+      const scoreX = P + iconW + 9;
+      textInLine(ctx, scoreText, scoreX, statsTop, STAT_LH);
+      if (d.balance !== null) {
+        const sw = ctx.measureText(scoreText).width;
+        ctx.font = IMG_FONTS.statSmall;
+        ctx.fillStyle = muted;
+        // bottom-aligned, 5px up from the line's bottom (like the CSS)
+        textInLine(ctx, "/100", scoreX + sw + 9 - 5, statsTop + STAT_LH - 5 - 12, 12);
+      }
+
+      ctx.textAlign = "right";
+      ctx.font = IMG_FONTS.stat;
+      ctx.fillStyle = text;
+      textInLine(ctx, d.dawnPct + "%", P + inner, statsTop, STAT_LH);
+
+      ctx.font = IMG_FONTS.label;
+      ctx.fillStyle = muted;
+      setSpacing(ctx, 10.5 * 0.14);
+      const labelTop = statsTop + STAT_LH + 6;
+      // trailing letter-spacing pushes right-aligned text left; nudge it back
+      textInLine(ctx, "TO DAWN", P + inner + 10.5 * 0.14, labelTop, 15);
+      ctx.textAlign = "left";
+      textInLine(ctx, "BALANCE", P, labelTop, 15);
+
+      ctx.font = IMG_FONTS.foot;
+      ctx.fillStyle = "rgba(141,134,179,0.75)";
+      setSpacing(ctx, 10 * 0.14);
+      ctx.textAlign = "center";
+      textInLine(ctx, "made with orbit", W / 2 + 10 * 0.07, footTop, 14);
+      setSpacing(ctx, 0);
+      ctx.textAlign = "left";
+
+      return canvas;
+    }
+
+    summary.download.addEventListener("click", async () => {
+      if (!summaryData || summary.download.disabled) return;
+      summary.download.disabled = true;
+      try {
+        await loadImageFonts();
+        const canvas = renderSummaryImage(summaryData);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("no image");
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "orbit-summary.png";
+        summary.dialog.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        summary.status.textContent = "Image downloaded.";
+      } catch (e) {
+        summary.status.textContent = "Couldn't make the image.";
+      } finally {
+        summary.download.disabled = false;
+      }
+    });
 
 
     /* =========================================================
