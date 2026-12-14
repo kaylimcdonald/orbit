@@ -1342,6 +1342,46 @@
     body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 
     /* =========================================================
+       6d. SHOOTING STAR CURSOR
+       Over the open sky (the hero, including planets, and the starry
+       background between panels) the mouse arrow becomes a tiny comet.
+       Buttons, links, fields and panels keep their normal cursor.
+       Only for a mouse or pen; never on touch.
+       ========================================================= */
+    html.comet-on, html.comet-on * { cursor: none; }
+
+    .comet {
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 2000;
+      width: 0; height: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 140ms ease;
+    }
+    .comet.is-on { opacity: 1; }
+    .comet__dot {
+      position: absolute;
+      left: -3.5px; top: -3.5px;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle closest-side, #FFF8EB 0%, #FFF8EB 32%, rgba(255, 228, 190, 0.75) 60%, rgba(255, 228, 190, 0) 100%);
+      /* a faint indigo rim appears as dawn lightens the sky, so it never disappears */
+      filter: drop-shadow(0 0 1px rgba(36, 26, 74, calc(var(--dawn) * 0.55)));
+      transition: transform 200ms var(--ease);
+    }
+    .comet.is-over-planet .comet__dot { transform: scale(1.45); }   /* "this can be clicked" */
+    /* the tail streams back from the dot, opposite the way it moves */
+    .comet__tail {
+      position: absolute;
+      right: 0; top: -1px;
+      width: 0; height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(to right, rgba(255, 228, 190, 0), rgba(255, 238, 215, 0.5));
+      transform-origin: 100% 50%;
+    }
+
+    /* =========================================================
        6c. MISSION SUMMARY
        A shareable card styled like the sky. The "Download image"
        button redraws this same layout on a canvas (see section 5c
@@ -1815,6 +1855,9 @@
     </div>
   </dialog>
 
+
+  <!-- Shooting star cursor (moved by the script; never takes clicks) -->
+  <div class="comet" id="comet" aria-hidden="true"><div class="comet__tail" id="comet-tail"></div><div class="comet__dot"></div></div>
 
   <script>
   (function () {
@@ -4776,6 +4819,98 @@
 
     // A share link pasted into this tab's address bar
     window.addEventListener("hashchange", () => { checkShareHash(); });
+
+
+    /* =========================================================
+       5f. SHOOTING STAR CURSOR
+       Follows the mouse exactly (no lag); a short tail stretches
+       with speed and shrinks away when the mouse stops. Reduced
+       motion: the dot alone, no tail.
+       ========================================================= */
+    const COMET_TAIL_MAX = 24;        // px
+    const COMET_TAIL_PER_SPEED = 0.03;// px of tail per px/s of mouse speed
+
+    const comet = {
+      el: $("comet"), tail: $("comet-tail"),
+      on: false, x: 0, y: 0, vx: 0, vy: 0, lastMove: 0, len: 0, angle: 0, raf: 0
+    };
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const forcedColors = window.matchMedia("(forced-colors: active)");
+
+    // Is this element part of the open sky (not a control, field or panel)?
+    function isOpenSky(t) {
+      if (!t || t.nodeType !== 1) return false;
+      if (summary.dialog.open) return false;
+      if (t.closest("button, a, input, textarea, select, label, .sky__actions, .sky__balance, .share-prompt, .planet-card")) return false;
+      if (t.closest(".sky, .caption--problem")) return true;
+      return t === document.documentElement || t === document.body || t.matches(".page, .section, .app, .tasks, .hero");
+    }
+
+    function setComet(on) {
+      if (on === comet.on) return;
+      comet.on = on;
+      comet.el.classList.toggle("is-on", on);
+      document.documentElement.classList.toggle("comet-on", on);
+      if (!on) { comet.len = 0; comet.tail.style.width = "0px"; comet.el.classList.remove("is-over-planet"); }
+    }
+
+    function updateComet(target) {
+      const on = finePointer.matches && !forcedColors.matches &&
+        !document.body.classList.contains("is-dragging") && isOpenSky(target);
+      setComet(on);
+      if (on) {
+        comet.el.classList.toggle("is-over-planet", !!project && !!target.closest(".sky") && sky.planetAt(comet.x, comet.y) >= 0);
+        comet.el.style.transform = "translate3d(" + comet.x + "px," + comet.y + "px,0)";
+        if (!comet.raf) comet.raf = requestAnimationFrame(cometFrame);
+      }
+    }
+
+    // Tail: grows with speed, eases away when the mouse stops
+    function cometFrame(now) {
+      comet.raf = 0;
+      if (!comet.on) return;
+      const still = now - comet.lastMove > 60;
+      const speed = still || prefersReducedMotion() ? 0 : Math.hypot(comet.vx, comet.vy);
+      const target = Math.min(COMET_TAIL_MAX, speed * COMET_TAIL_PER_SPEED);
+      comet.len += (target - comet.len) * (target > comet.len ? 0.5 : 0.18);
+      if (comet.len < 0.4 && target === 0) comet.len = 0;
+      comet.tail.style.width = comet.len.toFixed(1) + "px";
+      comet.tail.style.transform = "rotate(" + comet.angle.toFixed(3) + "rad)";
+      if (comet.len > 0 || !still) comet.raf = requestAnimationFrame(cometFrame);
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" && e.pointerType !== "pen") { setComet(false); return; }
+      const now = performance.now();
+      const dt = Math.max(8, now - comet.lastMove);
+      if (dt < 100) {
+        // smoothed velocity, in px per second
+        const k = 0.5;
+        comet.vx += ((e.clientX - comet.x) / dt * 1000 - comet.vx) * k;
+        comet.vy += ((e.clientY - comet.y) / dt * 1000 - comet.vy) * k;
+      } else {
+        comet.vx = 0; comet.vy = 0;
+      }
+      if (Math.hypot(comet.vx, comet.vy) > 30) comet.angle = Math.atan2(comet.vy, comet.vx);
+      comet.x = e.clientX;
+      comet.y = e.clientY;
+      comet.lastMove = now;
+      updateComet(e.target);
+    }, { passive: true });
+
+    // The page scrolls under a still mouse: check what's under it now
+    window.addEventListener("scroll", () => {
+      if (!comet.lastMove || !finePointer.matches) return;
+      updateComet(document.elementFromPoint(comet.x, comet.y));
+    }, { passive: true });
+
+    document.documentElement.addEventListener("pointerleave", () => setComet(false));
+    window.addEventListener("blur", () => setComet(false));
+    document.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") setComet(false); });
+    // after the summary closes, the mouse may be back over the sky
+    summary.dialog.addEventListener("close", () => {
+      if (comet.lastMove) updateComet(document.elementFromPoint(comet.x, comet.y));
+    });
 
 
     /* =========================================================
