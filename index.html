@@ -1430,6 +1430,187 @@
     }
 
     /* =========================================================
+       6b2. PROJECT FILES
+       Full width under Tasks + Group members: an editorial list of
+       links (Google Docs, Slides, Word, PowerPoint...).
+       ========================================================= */
+    .files {
+      grid-column: 1 / -1;
+      padding: 24px 22px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+    @media (min-width: 640px) {
+      .files { padding: 28px; }
+    }
+    .files__title { font-size: 26px; }
+    .files__add {
+      appearance: none;
+      flex: none;
+      border: 0;
+      background: none;
+      padding: 4px 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: #cfc8ea;
+      cursor: pointer;
+      transition: color var(--dur) var(--ease);
+    }
+    .files__add:hover,
+    .files__add[aria-expanded="true"] { color: #fff; }
+
+    /* The add form: opens with the same smooth height + fade as Launch */
+    .files-form-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition:
+        grid-template-rows 480ms var(--ease),
+        opacity 360ms var(--ease),
+        transform 480ms var(--ease);
+    }
+    .files-form-wrap.is-open { grid-template-rows: 1fr; opacity: 1; transform: none; }
+    .files-form-wrap > .files-form-inner { overflow: hidden; min-height: 0; padding: 0 3px; margin: 0 -3px; }
+    .files-form-wrap:not(.is-open) { visibility: hidden; transition-property: grid-template-rows, opacity, transform, visibility; transition-delay: 0s, 0s, 0s, 480ms; }
+
+    .files-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 10px 18px;
+      padding: 10px 0 12px;
+    }
+    .files-form__field { display: grid; flex: 1 1 140px; min-width: 0; }
+    .files-form__field--link { flex: 3 1 220px; }
+    .files-form__input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(200, 200, 210, 0.25);
+      border-radius: 0;
+      padding: 7px 0 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text);
+      transition: border-color var(--dur) var(--ease);
+    }
+    .files-form__input::placeholder { color: rgba(165, 158, 203, 0.65); }
+    .files-form__input:hover { border-bottom-color: rgba(200, 200, 210, 0.4); }
+    .files-form__input:focus { outline: none; border-bottom-color: rgba(207, 200, 234, 0.7); }
+    .files-form__input[aria-invalid="true"] { border-bottom-color: rgba(244, 166, 192, 0.55); }
+    .files-form__submit { margin-left: auto; padding: 6px 0; }
+    .files-form__msg {
+      flex: 1 0 100%;
+      margin: -2px 0 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .files-form__msg[hidden] { display: none; }
+
+    /* The list */
+    .files-list { list-style: none; margin: 4px 0 0; padding: 0; }
+    .file + .file { border-top: 1px solid rgba(200, 200, 210, 0.1); }
+    .file {
+      position: relative;
+      display: flex;
+      align-items: center;
+      animation: file-in 420ms var(--ease) both;
+    }
+    @keyframes file-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .file__link {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 2px;
+      color: inherit;
+      text-decoration: none;
+      transition: transform var(--dur) var(--ease);
+    }
+    .file:hover .file__link,
+    .file__link:focus-visible { transform: translateX(4px); }
+    .file__dot {
+      width: 8px; height: 8px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--c) 55%, transparent);
+    }
+    .file__name {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .file__type {
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a59ecb;
+    }
+    .file__arrow {
+      flex: none;
+      width: 14px;
+      font-size: 13px;
+      line-height: 1;
+      text-align: center;
+      color: #cfc8ea;
+      opacity: 0.35;
+      transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .file:hover .file__arrow,
+    .file__link:focus-visible .file__arrow { opacity: 1; color: #fff; transform: translate(2px, -2px); }
+    .file__remove {
+      appearance: none;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 26px; height: 26px;
+      margin-left: 6px;
+      border: 0;
+      border-radius: 999px;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    }
+    .file__remove svg { width: 9px; height: 9px; }
+    .file:hover .file__remove,
+    .file__remove:focus-visible { opacity: 1; }
+    .file__remove:hover { color: var(--error); background: rgba(255, 255, 255, 0.05); }
+    @media (hover: none) {
+      .file__remove { opacity: 0.45; }
+    }
+    .files__empty {
+      margin: 6px 0 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .files__empty[hidden] { display: none; }
+    @media (max-width: 479px) {
+      .file__link { gap: 10px; }
+      .file__type { font-size: 9px; letter-spacing: 0.08em; }
+      .file__name { font-size: 16px; }
+    }
+
+    /* =========================================================
        6c. MISSION SUMMARY
        A shareable card styled like the sky. The "Download image"
        button redraws this same layout on a canvas (see section 5c
@@ -1568,6 +1749,25 @@
     }
     .summary-crew__done { color: var(--muted); }
     .summary-crew__share { min-width: 13.2ch; }
+
+    .summary-files {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 14px 0 0;
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .summary-files[hidden] { display: none; }
+    .summary-files__label {
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .summary-files__names { min-width: 0; overflow-wrap: anywhere; }
 
     .summary-stats {
       display: flex;
@@ -1844,6 +2044,32 @@
             </div>
             <div class="crew__grid" id="crew-grid"></div>
           </section>
+
+          <!-- Project files: links to the group's docs and slides -->
+          <section class="panel files" id="files" aria-labelledby="files-title">
+            <div class="pool__title-row">
+              <h3 class="files__title" id="files-title">Project files</h3>
+              <button type="button" class="files__add" id="files-add" aria-expanded="false" aria-controls="files-form-wrap">+ Add a file</button>
+            </div>
+            <div class="files-form-wrap" id="files-form-wrap">
+              <div class="files-form-inner">
+                <form class="files-form" id="files-form" novalidate>
+                  <label class="files-form__field">
+                    <span class="visually-hidden">Name</span>
+                    <input class="files-form__input" id="files-name" type="text" maxlength="60" placeholder="Final slides" autocomplete="off">
+                  </label>
+                  <label class="files-form__field files-form__field--link">
+                    <span class="visually-hidden">Paste link</span>
+                    <input class="files-form__input" id="files-url" type="url" inputmode="url" maxlength="2000" placeholder="Paste link" autocomplete="off" aria-describedby="files-msg">
+                  </label>
+                  <button type="submit" class="files__add files-form__submit" id="files-submit">Add</button>
+                  <p class="files-form__msg" id="files-msg" role="alert" hidden>Paste a full link that starts with https://</p>
+                </form>
+              </div>
+            </div>
+            <ul class="files-list" id="files-list" aria-label="Project files"></ul>
+            <p class="files__empty" id="files-empty">No files yet. Add your group's docs and slides here.</p>
+          </section>
         </div>
 
       </div>
@@ -1881,6 +2107,7 @@
           <p class="summary-card__due" id="summary-due"></p>
           <canvas class="summary-card__system" id="summary-system" role="img"></canvas>
           <ul class="summary-crew" id="summary-crew" aria-label="Group members"></ul>
+          <p class="summary-files" id="summary-files" hidden><span class="summary-files__label">Files</span><span class="summary-files__names" id="summary-files-names"></span></p>
           <div class="summary-stats">
             <div class="summary-stat">
               <div class="summary-stat__value">
@@ -2009,8 +2236,58 @@
     /* =========================================================
        3. STORAGE (localStorage)
        Project shape: { name: string, deadline: "YYYY-MM-DD", people: string[],
-                        tasks: { id, text, assignee: person index | null, done, effort: 1|2|3 }[] }
+                        tasks: { id, text, assignee: person index | null, done, effort: 1|2|3 }[],
+                        files: { id, name, url: "https://..." }[] }
        ========================================================= */
+    const MAX_FILES = 40;
+
+    // Only full https:// links (also guards links from shared data)
+    function cleanFileUrl(v) {
+      if (typeof v !== "string") return null;
+      const str = v.trim();
+      if (!/^https:\/\//i.test(str) || str.length > 2000) return null;
+      try {
+        const u = new URL(str);
+        return u.protocol === "https:" && u.hostname ? u.href : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Keep only well-formed files (name + https link)
+    function cleanFiles(list) {
+      if (!Array.isArray(list)) return [];
+      const seen = {};
+      const out = [];
+      list.forEach((f) => {
+        if (!f || out.length >= MAX_FILES) return;
+        const url = cleanFileUrl(f.url);
+        if (!url) return;
+        let id = typeof f.id === "string" && f.id ? f.id : makeTaskId();
+        if (seen[id]) id = makeTaskId();
+        seen[id] = true;
+        const name = typeof f.name === "string" && f.name.trim() ? f.name.trim().slice(0, 60) : fileKind(url).fallback;
+        out.push({ id: id, name: name, url: url });
+      });
+      return out;
+    }
+
+    // What kind of file a link points to: label, dot colour, default name
+    function fileKind(url) {
+      let host = "", path = "";
+      try { const u = new URL(url); host = u.hostname.toLowerCase(); path = decodeURIComponent(u.pathname + u.search).toLowerCase(); } catch (e) { /* plain link */ }
+      const ext = (path.split(/[?#]/)[0].match(/\.([a-z0-9]+)$/) || [])[1] || "";
+      const office = /(^|\.)(sharepoint\.com|onedrive\.live\.com|1drv\.ms|office\.com|officeapps\.live\.com|live\.com)$/.test(host);
+      if (host === "docs.google.com") {
+        if (path.startsWith("/document")) return { label: "DOC", color: "#A8C4FF", fallback: "Google Doc" };
+        if (path.startsWith("/presentation")) return { label: "SLIDES", color: "#FFCF70", fallback: "Google Slides" };
+        if (path.startsWith("/spreadsheets")) return { label: "SHEET", color: "#6BD3C8", fallback: "Google Sheet" };
+      }
+      if (/^docx?$/.test(ext) || (office && /\/:w:\/|word|\.docx?\b/.test(path))) return { label: "WORD", color: "#F4A6C0", fallback: "Word doc" };
+      if (/^pptx?$/.test(ext) || (office && /\/:p:\/|powerpoint|\.pptx?\b/.test(path))) return { label: "PPT", color: "#FFCF70", fallback: "PowerPoint" };
+      if (/^xlsx?$/.test(ext) || (office && /\/:x:\/|excel|\.xlsx?\b/.test(path))) return { label: "SHEET", color: "#6BD3C8", fallback: "Excel sheet" };
+      return { label: "LINK", color: "#cfc8ea", fallback: "Link" };
+    }
     // Keep only well-formed tasks; a task that isn't assigned can't be done
     function cleanTasks(list, peopleCount) {
       if (!Array.isArray(list)) return [];
@@ -2052,7 +2329,7 @@
           .map((s) => s.trim())
           .slice(0, MAX_PEOPLE);
         if (people.length < MIN_PEOPLE) return null;
-        return { name: p.name, deadline: p.deadline, people: people, tasks: cleanTasks(p.tasks, people.length) };
+        return { name: p.name, deadline: p.deadline, people: people, tasks: cleanTasks(p.tasks, people.length), files: cleanFiles(p.files) };
       } catch (e) {
         return null;
       }
@@ -2910,7 +3187,15 @@
       launchLoading: $("launch-loading"),
       launchError: $("launch-error"),
       allHome: $("tasks-all-home"),
-      crew: $("crew-grid")
+      crew: $("crew-grid"),
+      filesAdd: $("files-add"),
+      filesWrap: $("files-form-wrap"),
+      filesForm: $("files-form"),
+      filesName: $("files-name"),
+      filesUrl: $("files-url"),
+      filesMsg: $("files-msg"),
+      filesList: $("files-list"),
+      filesEmpty: $("files-empty")
     };
 
     let project = loadProject();     // the saved project (or null)
@@ -3067,6 +3352,7 @@
         sky.setPeople([]);
       }
       renderTasks();
+      renderFiles();
     }
 
     /* ---- Events ---- */
@@ -3094,6 +3380,7 @@
           ? { id: t.id, text: t.text, assignee: null, done: false, effort: t.effort }
           : { id: t.id, text: t.text, assignee: i, done: t.done, effort: t.effort };
       });
+      next.files = project && project.files ? project.files : [];
       project = next;
       saveProject(project);
       applyProject({ intro: firstStart });
@@ -3423,6 +3710,126 @@
       task.done = false;
       justMovedId = task.id;
       commitTasks();
+    });
+
+    /* ---- Project files ----
+       Links to the group's docs, slides, sheets... Each opens in a new tab. */
+    const FILE_REMOVE_ICON =
+      '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+    function renderFiles(focusRemoveAt) {
+      if (!project) return;
+      const files = project.files || (project.files = []);
+      els.filesList.innerHTML = "";
+      files.forEach((f) => {
+        const kind = fileKind(f.url);
+        const li = document.createElement("li");
+        li.className = "file";
+        li.dataset.fileId = f.id;
+
+        const a = document.createElement("a");
+        a.className = "file__link";
+        a.href = f.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.title = f.url;
+        const dot = document.createElement("span");
+        dot.className = "file__dot";
+        dot.style.setProperty("--c", kind.color);
+        dot.setAttribute("aria-hidden", "true");
+        const name = document.createElement("span");
+        name.className = "file__name";
+        name.textContent = f.name;
+        const type = document.createElement("span");
+        type.className = "file__type";
+        type.textContent = kind.label;
+        const arrow = document.createElement("span");
+        arrow.className = "file__arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "↗";
+        const hint = document.createElement("span");
+        hint.className = "visually-hidden";
+        hint.textContent = " (opens in a new tab)";
+        a.append(dot, name, type, arrow, hint);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "file__remove";
+        remove.setAttribute("aria-label", "Remove " + f.name);
+        remove.title = "Remove";
+        remove.innerHTML = FILE_REMOVE_ICON;
+
+        li.append(a, remove);
+        els.filesList.appendChild(li);
+      });
+      els.filesEmpty.hidden = files.length > 0;
+      if (focusRemoveAt !== undefined) {
+        const rows = els.filesList.querySelectorAll(".file__remove");
+        const next = rows[Math.min(focusRemoveAt, rows.length - 1)];
+        (next || els.filesAdd).focus({ preventScroll: true });
+      }
+    }
+
+    function commitFiles(focusRemoveAt) {
+      saveProject(project);
+      renderFiles(focusRemoveAt);
+      refreshShareLink();
+    }
+
+    function setFilesFormOpen(open) {
+      els.filesWrap.classList.toggle("is-open", open);
+      els.filesAdd.setAttribute("aria-expanded", String(open));
+      if (open) {
+        setTimeout(() => { if (els.filesWrap.classList.contains("is-open")) els.filesName.focus({ preventScroll: true }); }, 60);
+      } else {
+        els.filesMsg.hidden = true;
+        els.filesUrl.removeAttribute("aria-invalid");
+      }
+    }
+
+    els.filesAdd.addEventListener("click", () => {
+      setFilesFormOpen(!els.filesWrap.classList.contains("is-open"));
+    });
+
+    els.filesForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!project) return;
+      const url = cleanFileUrl(els.filesUrl.value);
+      if (!url) {
+        els.filesMsg.hidden = false;
+        els.filesUrl.setAttribute("aria-invalid", "true");
+        els.filesUrl.focus();
+        return;
+      }
+      if (project.files.length >= MAX_FILES) return;
+      const name = els.filesName.value.trim().slice(0, 60) || fileKind(url).fallback;
+      project.files.push({ id: makeTaskId(), name: name, url: url });
+      els.filesName.value = "";
+      els.filesUrl.value = "";
+      setFilesFormOpen(false);
+      commitFiles();
+      els.filesAdd.focus({ preventScroll: true });
+    });
+
+    // Enter in either field submits the form. The hint goes once the link changes.
+    els.filesUrl.addEventListener("input", () => {
+      els.filesMsg.hidden = true;
+      els.filesUrl.removeAttribute("aria-invalid");
+    });
+    els.filesForm.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { setFilesFormOpen(false); els.filesAdd.focus({ preventScroll: true }); }
+    });
+
+    els.filesList.addEventListener("click", (e) => {
+      const remove = e.target.closest(".file__remove");
+      if (!remove) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const id = remove.closest(".file").dataset.fileId;
+      const at = project.files.findIndex((f) => f.id === id);
+      if (at < 0) return;
+      project.files.splice(at, 1);
+      commitFiles(at);
     });
 
     /* ---- Launch a project ----
@@ -3837,7 +4244,9 @@
       close: $("summary-close"),
       download: $("summary-download"),
       copy: $("summary-copy"),
-      status: $("summary-status")
+      status: $("summary-status"),
+      files: $("summary-files"),
+      filesNames: $("summary-files-names")
     };
     let summaryData = null;
     let copyTimer = 0;
@@ -3897,6 +4306,7 @@
         progress: progress,
         dawnPct: Math.round(progress * 100),
         balance: balanceScore(people.map((p) => p.effort)),
+        files: (project.files || []).map((f) => f.name),
         seed: hashString(project.name + "|" + project.deadline)
       };
     }
@@ -4088,6 +4498,8 @@
       summary.moon.setAttribute("transform", "translate(" + moonShift(d.balance).toFixed(2) + " 0)");
       summary.moon.style.opacity = d.balance === null ? "0.55" : "1";
       summary.dawn.textContent = d.dawnPct + "%";
+      summary.files.hidden = !d.files.length;
+      summary.filesNames.textContent = d.files.join(" · ");
       summary.system.setAttribute("aria-label",
         "Solar system snapshot. " + d.people.map((p) =>
           p.name + (p.total === 0 ? " has no tasks" : p.done === 0 ? " has not finished a task yet" : " is " + Math.round((p.done / p.total) * 100) + "% done")
@@ -4158,6 +4570,7 @@
     function summaryText(d) {
       const lines = [d.name + " · " + d.dueShort];
       d.people.forEach((p) => lines.push(p.name + " " + p.done + "/" + p.total + " · " + p.share + "% of effort"));
+      if (d.files.length) lines.push("Files: " + d.files.join(", "));
       lines.push("Balance " + (d.balance === null ? "—" : d.balance + "/100") + " · " + d.dawnPct + "% to dawn");
       return lines.join("\n");
     }
@@ -4300,12 +4713,20 @@
       const measure = document.createElement("canvas").getContext("2d");
       measure.font = IMG_FONTS.name;
       const nameLines = wrapLines(measure, d.name, inner, 3);
+      // Files: a "FILES" label, then the names (wrapped beside it)
+      measure.font = IMG_FONTS.label;
+      setSpacing(measure, 10.5 * 0.14);
+      const filesLabelW = measure.measureText("FILES").width;
+      setSpacing(measure, 0);
+      measure.font = IMG_FONTS.due;
+      const fileLines = d.files.length ? wrapLines(measure, d.files.join(" · "), inner - filesLabelW - 12, 3) : [];
 
       let y = P;
       const nameTop = y;            y += nameLines.length * NAME_LH;
       const dueTop = y + 6;         y = dueTop + 20;
       const sysTop = y + 18;        const sysH = inner / 2; y = sysTop + sysH + 14;
       const rowsTop = y;            y += d.people.length * ROW_H + 1;
+      const filesTop = y + 14;      if (fileLines.length) y = filesTop + fileLines.length * 20;
       const statsTop = y + 20;      y = statsTop + STAT_LH + 6 + 15;
       const footTop = y + 22;       y = footTop + 14 + P;
       const H = Math.ceil(y);
@@ -4402,6 +4823,17 @@
       if (d.people.length) {
         ctx.fillStyle = hair;
         ctx.fillRect(P, rowsTop + d.people.length * ROW_H, inner, 1);
+      }
+
+      if (fileLines.length) {
+        ctx.font = IMG_FONTS.label;
+        ctx.fillStyle = muted;
+        setSpacing(ctx, 10.5 * 0.14);
+        textInLine(ctx, "FILES", P, filesTop, 20);
+        setSpacing(ctx, 0);
+        ctx.font = IMG_FONTS.due;
+        ctx.fillStyle = text;
+        fileLines.forEach((line, i) => textInLine(ctx, line, P + filesLabelW + 12, filesTop + i * 20, 20));
       }
 
       // Balance (with the eclipse) and dawn
@@ -4719,7 +5151,8 @@
     function shareKeyFor(p) {
       return JSON.stringify({
         v: 1, n: p.name, d: p.deadline, p: p.people,
-        t: p.tasks.map((t) => [t.text, t.assignee === null ? -1 : t.assignee, t.done ? 1 : 0, t.effort])
+        t: p.tasks.map((t) => [t.text, t.assignee === null ? -1 : t.assignee, t.done ? 1 : 0, t.effort]),
+        f: (p.files || []).map((f) => [f.name, f.url])
       });
     }
 
@@ -4734,7 +5167,8 @@
           assignee: Number.isInteger(a[1]) && a[1] >= 0 ? a[1] : null,
           done: a[2] === 1,
           effort: a[3]
-        }))
+        })),
+        files: (Array.isArray(o.f) ? o.f : []).filter(Array.isArray).slice(0, MAX_FILES).map((a) => ({ name: a[0], url: a[1] }))
       });
     }
 
