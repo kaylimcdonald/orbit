@@ -144,25 +144,49 @@
     }
     .caption__text:empty { margin: 0; }
 
-    /* The problem: above the sky on phones, in its top-left corner from 600px */
-    .caption--problem {
+    /* The top of the hero: the top row + the problem intro band.
+       A soft dark fade (no box) keeps the text readable over the stars at dawn. */
+    .hero__head {
       position: relative;
-      z-index: 2;
-      padding: 14px 18px 4px;
-      text-shadow: 0 1px 8px rgba(15, 11, 36, 0.5);
+      z-index: 3;                        /* the share bubble opens over the sky */
+      background: linear-gradient(180deg, rgba(15, 11, 36, 0.85) 0%, rgba(15, 11, 36, 0.45) 55%, rgba(15, 11, 36, 0) 100%);
+    }
+
+    /* The problem: a calm, centred intro band between the top row and the sky */
+    .caption--problem {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 30px 20px 34px;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(15, 11, 36, 0.6);
+    }
+    .caption--problem .caption__label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: #a59ecb;
+    }
+    /* the problem text (the empty paragraphs around it take no room) */
+    .caption--problem p:empty { display: none; }
+    .caption--problem .problem-text {
+      margin: 12px 0 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cfc8ea;
+    }
+    .intro__rule {
+      display: block;
+      width: 40px;
+      height: 1px;
+      margin: 22px auto 0;
+      background: rgba(200, 200, 210, 0.3);
     }
     @media (min-width: 600px) {
-      .caption--problem {
-        position: absolute;
-        top: 98px; left: var(--edge);
-        max-width: min(360px, 45%);
-        padding: 0;
-        /* a soft dark halo keeps it readable as the dawn lightens the sky */
-        text-shadow: 0 1px 8px rgba(15, 11, 36, calc(0.4 + var(--dawn) * 0.35)), 0 0 2px rgba(15, 11, 36, calc(var(--dawn) * 0.4));
-      }
+      .caption--problem { padding: 40px 24px 44px; }
+      .caption--problem .problem-text { font-size: 15px; }
     }
     @media (min-width: 900px) {
-      .caption--problem { top: 112px; }
+      .caption--problem { padding: 44px 24px 48px; }
     }
 
     /* Did it work?: a compact card under the app */
@@ -448,12 +472,12 @@
     .sky {
       position: relative;
       width: 100%;
-      height: 420px;
+      height: 380px;
       overflow: hidden;
       background: radial-gradient(45% 50% at 50% 56%, rgba(255, 217, 160, 0.05), transparent 70%);
     }
-    @media (min-width: 600px)  { .sky { height: clamp(460px, 72vh, 760px); } }
-    @media (min-width: 900px)  { .sky { height: clamp(520px, 76vh, 900px); } }
+    @media (min-width: 600px)  { .sky { height: clamp(420px, 64vh, 700px); } }
+    @media (min-width: 900px)  { .sky { height: clamp(480px, 68vh, 820px); } }
 
     /* the overlays line up with the page column on wide screens */
     .hero { --edge: max(18px, calc((100% - 1040px) / 2 + 20px)); }
@@ -476,11 +500,31 @@
     }
     .sky.is-over-planet { cursor: pointer; }
 
+    /* Top row of the page: wordmark + project on the left, buttons on the right.
+       Stacked and centred on phones. */
+    .topbar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 18px 0;
+      text-align: center;
+    }
+    @media (min-width: 600px) {
+      .topbar {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px var(--edge) 0;
+        text-align: left;
+      }
+    }
     .sky__title {
-      position: absolute;
-      top: 16px; left: var(--edge);
+      min-width: 0;
+      max-width: 100%;
       pointer-events: none;
-      max-width: 60%;
     }
     .sky__wordmark {
       text-shadow: 0 1px 12px rgba(15, 11, 36, calc(var(--dawn) * 0.55));
@@ -507,15 +551,16 @@
 
     /* Mission summary + Edit project: a row on wider screens, stacked on phones */
     .sky__actions {
-      position: absolute;
-      top: 14px; right: var(--edge);
+      position: relative;
+      flex: none;
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
       gap: 6px;
     }
     @media (min-width: 600px) {
-      .sky__actions { flex-direction: row; align-items: center; gap: 8px; }
+      .sky__actions { flex-wrap: nowrap; gap: 8px; margin-top: -2px; }
     }
     .sky__actions { z-index: 3; }
     /* Share + Edit project sit side by side (under Mission summary on phones) */
@@ -559,6 +604,9 @@
       visibility: hidden;
       transform: translateY(-4px);
       transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+    }
+    @media (max-width: 599px) {
+      .share-toast { right: auto; left: 50%; translate: -50% 0; }
     }
     .share-toast.is-visible {
       opacity: 1;
@@ -729,7 +777,7 @@
 
     .sky__progress {
       position: absolute;
-      top: 88px; right: var(--edge);
+      top: 12px; right: var(--edge);
       margin: 0;
       font-family: var(--font-mono);
       font-size: 11px;
@@ -745,7 +793,7 @@
     /* Balance meter: an eclipse that lines up when the work is split evenly */
     .sky__balance {
       position: absolute;
-      top: 108px; right: calc(var(--edge) - 4px);
+      top: 32px; right: calc(var(--edge) - 4px);
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -795,12 +843,8 @@
       .sky__balance:hover .sky__balance-tip { opacity: 1; transform: none; }
     }
 
-    /* leave room for the buttons on the right */
-    .sky__title { max-width: calc(100% - 162px); }
     @media (min-width: 600px) {
-      .sky__title { max-width: calc(100% - 280px); }
-      .sky__progress { top: 54px; }
-      .sky__balance { top: 74px; }
+      .sky__title { max-width: min(calc(100% - 300px), 560px); }
     }
 
     .sky__empty {
@@ -820,13 +864,11 @@
 
     @media (min-width: 900px) {
       .hero { --edge: max(26px, calc((100% - 1040px) / 2 + 20px)); }
-      .sky__title { top: 22px; }
+      .topbar { padding-top: 22px; }
       .sky__wordmark { font-size: 36px; }
       .sky__meta { font-size: 13px; }
-      .sky__actions { top: 20px; }
-      .sky__title { max-width: min(calc(100% - 300px), 560px); }
-      .sky__progress { top: 62px; }
-      .sky__balance { top: 82px; }
+      .sky__progress { top: 18px; }
+      .sky__balance { top: 38px; }
     }
 
     /* =========================================================
@@ -1616,41 +1658,47 @@
        HERO: the solar system (part of the app below)
        ===================================================== -->
   <header class="hero">
-    <!-- =====================================================
-         SECTION 1: THE PROBLEM
-         A small caption in the sky's top-left, under the title
-         (above the sky on phones). The planets keep clear of it.
-         ===================================================== -->
-    <section class="caption caption--problem" id="problem" aria-labelledby="problem-title">
-      <h2 class="caption__label" id="problem-title">The problem</h2>
-      <p class="caption__text"><p class="problem-text">Group work is often divided unevenly, causing some members to do more work while others contribute very little.<br>This can lead to missed tasks, late projects, and bad grades.<br>The website helps students divide tasks evenly, track progress, and ensure everything is completed on time.</p></p>
-    </section>
+    <div class="hero__head">
+      <!-- Top row: the wordmark + project (left), the buttons (right) -->
+      <div class="topbar">
+        <div class="sky__title">
+          <div class="sky__wordmark">orbit</div>
+          <div class="sky__meta">
+            <div id="sky-project">no project yet</div>
+            <div id="sky-due"></div>
+          </div>
+        </div>
 
+        <div class="sky__actions">
+          <button type="button" class="btn btn--small sky__edit sky__summary" id="summary-btn" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><ellipse cx="8" cy="8" rx="6.6" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7" transform="rotate(-18 8 8)"/></svg>
+            Mission summary
+          </button>
+          <div class="sky__actions-row">
+            <button type="button" class="btn btn--small sky__edit sky__share" id="share-btn" title="Copy a link to a snapshot of this project" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M7.4 4.6l1.1-1.1a2.6 2.6 0 013.7 3.7l-1.1 1.1M8.6 11.4l-1.1 1.1a2.6 2.6 0 01-3.7-3.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <span class="sky__share-label">Share</span>
+            </button>
+            <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
+          </div>
+          <div class="share-toast" id="share-toast" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- =====================================================
+           SECTION 1: THE PROBLEM
+           A calm intro band under the top row, above the sky.
+           ===================================================== -->
+      <section class="caption caption--problem" id="problem" aria-labelledby="problem-title">
+        <h2 class="caption__label" id="problem-title">The problem</h2>
+      <p class="caption__text"><p class="problem-text">Group work is often divided unevenly, causing some members to do more work while others contribute very little.<br>This can lead to missed tasks, late projects, and bad grades.<br>The website helps students divide tasks evenly, track progress, and ensure everything is completed on time.</p></p>
+        <span class="intro__rule" aria-hidden="true"></span>
+      </section>
+    </div>
+
+    <!-- The solar system: its own hero area under the intro band -->
     <div class="sky" id="sky">
       <canvas class="sky__canvas" id="sky-canvas" aria-hidden="true"></canvas>
-
-      <div class="sky__title">
-        <div class="sky__wordmark">orbit</div>
-        <div class="sky__meta">
-          <div id="sky-project">no project yet</div>
-          <div id="sky-due"></div>
-        </div>
-      </div>
-
-      <div class="sky__actions">
-        <button type="button" class="btn btn--small sky__edit sky__summary" id="summary-btn" aria-haspopup="dialog" hidden>
-          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><ellipse cx="8" cy="8" rx="6.6" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.7" transform="rotate(-18 8 8)"/></svg>
-          Mission summary
-        </button>
-        <div class="sky__actions-row">
-          <button type="button" class="btn btn--small sky__edit sky__share" id="share-btn" title="Copy a link to a snapshot of this project" hidden>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M7.4 4.6l1.1-1.1a2.6 2.6 0 013.7 3.7l-1.1 1.1M8.6 11.4l-1.1 1.1a2.6 2.6 0 01-3.7-3.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-            <span class="sky__share-label">Share</span>
-          </button>
-          <button type="button" class="btn btn--small sky__edit" id="edit-btn" hidden>Edit project</button>
-        </div>
-        <div class="share-toast" id="share-toast" aria-hidden="true"></div>
-      </div>
 
       <p class="sky__progress" id="sky-progress" aria-hidden="true" hidden>0% to dawn</p>
 
@@ -2029,8 +2077,8 @@
        orbit distance = share done, night fades to dawn as the
        whole group finishes.
        ========================================================= */
-    // avoidEl: the problem caption; on wide screens it sits in the sky's
-    // top-left corner and the orbits are kept clear of it
+    // avoidEl: the problem caption; it now sits above the sky (not absolute),
+    // so avoidRect() finds nothing to keep clear of
     function createSky(container, canvas, bgLayer, bgCanvas, avoidEl) {
       const ctx = canvas.getContext("2d");
       const bctx = bgCanvas.getContext("2d");
@@ -2081,7 +2129,7 @@
          "% to dawn" and the balance meter. */
       function computeLayout() {
         const narrow = width < 600;
-        const baseTop = narrow ? 112 : width < 900 ? 112 : 104;
+        const baseTop = narrow ? 58 : 60;   // clear of "% to dawn" + the balance meter
         const cx = width / 2;
         const maxRx = width / 2 - 34;
         const flatness = narrow ? 0.78 : 0.62;   // rounder ellipses on narrow phones
@@ -4533,7 +4581,7 @@
     document.addEventListener("click", (e) => {
       if (focusedPerson < 0) return;
       const t = e.target;
-      if (t === document.documentElement || t === document.body || t.matches(".page, .section, .app, .tasks, .crew__grid, .hero")) setFocus(-1);
+      if (t === document.documentElement || t === document.body || t.matches(".page, .section, .app, .tasks, .crew__grid, .hero, .hero__head, .topbar, .caption--problem, .problem-text")) setFocus(-1);
     });
 
     document.addEventListener("keydown", (e) => {
@@ -4897,7 +4945,7 @@
       if (!t || t.nodeType !== 1) return false;
       if (summary.dialog.open) return false;
       if (t.closest("button, a, input, textarea, select, label, .sky__actions, .sky__balance, .share-prompt, .planet-card")) return false;
-      if (t.closest(".sky, .caption--problem")) return true;
+      if (t.closest(".sky, .hero__head")) return true;
       return t === document.documentElement || t === document.body || t.matches(".page, .section, .app, .tasks, .hero");
     }
 
