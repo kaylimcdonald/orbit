@@ -2123,7 +2123,42 @@
   <!-- =====================================================
        FOOTER
        ===================================================== -->
-  <footer class="footer">Made by Kayli McDonald</footer>
+  <footer class="footer">Made by Kayli McDonald · <a class="footer__deck" href="/presentation.html">Presentation</a></footer>
+
+  <!-- Presentation links: "← Back to presentation" shows only with ?from=presentation -->
+  <a class="deck-back" id="deck-back" href="/presentation.html" hidden>← Back to presentation</a>
+  <style>
+    .footer__deck { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(200, 200, 210, 0.25); }
+    .footer__deck:hover, .footer__deck:focus-visible { color: var(--text); }
+    .deck-back {
+      position: fixed; top: 96px; left: 14px; z-index: 50;   /* below the wordmark row */
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--pill-bg); box-shadow: var(--pill-shadow);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      color: var(--text); text-decoration: none;
+      transition: box-shadow var(--dur) var(--ease);
+    }
+    .deck-back:hover, .deck-back:focus-visible { box-shadow: var(--pill-shadow-hover); }
+    .deck-back[hidden] { display: none; }
+    @media (min-width: 1400px) { .deck-back { top: 14px; } }   /* room beside the wordmark */
+  </style>
+  <script>
+    (function () {
+      if (new URLSearchParams(location.search).get("from") !== "presentation") return;
+      document.getElementById("deck-back").hidden = false;
+      // Escape or Backspace goes back to the presentation (not while typing or in a dialog)
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" && e.key !== "Backspace") return;
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+        var t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (document.querySelector("dialog[open], [role=dialog]:not([hidden])")) return;
+        e.preventDefault();
+        location.href = "/presentation.html";
+      });
+    })();
+  </script>
 
   <!-- =====================================================
        MISSION SUMMARY (opens from the sky's "Mission summary" button)
