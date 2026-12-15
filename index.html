@@ -189,11 +189,45 @@
       .caption--problem { padding: 44px 24px 48px; }
     }
 
-    /* Did it work?: a compact card under the app */
+    /* Did it work?: mirrors the problem intro band (no box), sitting
+       straight on the sky after the app. The divider sits above the label
+       here, mirroring the problem band's divider below its text. */
     .did-it-work {
-      margin-top: 16px;
-      padding: 13px 14px;
-      border-radius: 20px;
+      position: relative;
+      isolation: isolate;
+      max-width: 640px;
+      margin: 72px auto 0;
+      padding: 0 20px;
+      text-align: center;
+      text-shadow: 0 1px 10px rgba(15, 11, 36, 0.6);
+    }
+    /* a soft, edgeless dark glow (not a box) keeps the text readable on the
+       warmer sky near the bottom of the page at full dawn */
+    .did-it-work::before {
+      content: "";
+      position: absolute;
+      inset: -40px -10% -40px;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(15, 11, 36, 0.55), rgba(15, 11, 36, 0) 100%);
+      opacity: calc(var(--dawn) * 1);
+    }
+    .did-it-work .intro__rule.did-it-work__rule { margin: 0 auto 22px; }
+    .did-it-work .caption__label {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: #a59ecb;
+    }
+    .did-it-work .did-it-work__text {
+      margin: 12px 0 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      color: #cfc8ea;
+    }
+    @media (min-width: 600px) {
+      .did-it-work { margin-top: 96px; padding: 0 24px; }
+      .did-it-work .did-it-work__text { font-size: 15px; }
     }
 
     .kicker {
@@ -209,7 +243,7 @@
     .footer {
       width: fit-content;
       max-width: calc(100% - 40px);
-      margin: 40px auto 32px;
+      margin: 48px auto 36px;
       padding: 8px 18px;
       border-radius: 999px;
       background: var(--pill-bg);
@@ -2078,9 +2112,10 @@
     <!-- =====================================================
          SECTION 3: DID IT WORK?
          ===================================================== -->
-    <section class="panel did-it-work" id="did-it-work" aria-labelledby="result-title">
+    <section class="caption did-it-work" id="did-it-work" aria-labelledby="result-title">
+      <span class="intro__rule did-it-work__rule" aria-hidden="true"></span>
       <h2 class="caption__label" id="result-title">Did it work?</h2>
-      <p class="caption__text">I had two classmates test my website who have had problems with group projects in the past. They said that the website worked great, and that it was clear and easy to use. One of my classmates had the suggestion to add a place to keep the group's docs and slides for members to access and use. I added this idea in the Project files section of the website. After testing this, they said that this aspect would help the group a ton.</p>
+      <p class="caption__text did-it-work__text">I had two classmates test my website who have had problems with group projects in the past. They said that the website worked great, and that it was clear and easy to use. One of my classmates had the suggestion to add a place to keep the group's docs and slides for members to access and use. I added this idea in the Project files section of the website. After testing this, they said that this aspect would help the group a ton.</p>
     </section>
 
   </main>
