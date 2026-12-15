@@ -11,14 +11,129 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/deck.css">
+  <style>
+    /* Takeaways slide (this page only): matches the landing slide. */
+    .slide {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 3vw 4.5vw;
+    }
+    .take-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: clamp(12px, 1.6vw, 30px);
+      border-bottom: 1px solid rgba(200, 200, 210, 0.22);
+    }
+    .take-title {
+      /* same size as the name on the landing slide */
+      font-size: clamp(48px, min(5.4vw, 9.6vh), 112px);
+      padding: 0;
+      border: 0;
+    }
+    .back {
+      position: static;
+      flex: none;
+      padding: 0.5em 1.3em;
+      border-radius: 999px;
+      background: var(--bubble);
+      box-shadow: inset 0 0 0 1px rgba(200, 200, 210, 0.3);
+      font-size: clamp(15px, 1.4vw, 28px);
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .back:hover,
+    .back:focus-visible { color: var(--text); box-shadow: inset 0 0 0 1px rgba(210, 210, 220, 0.55); }
+
+    .takeaways {
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+      column-gap: 4%;
+      row-gap: 0;
+      align-items: start;
+      padding-top: clamp(28px, 4.5vw, 90px);
+    }
+    /* each column spans the two shared rows, so all three paragraphs start on the same line */
+    .take {
+      grid-row: span 2;
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+    /* no bubble cards: the columns sit on the sky */
+    .take.bubble {
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      border-radius: 0;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .take__title {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75em;
+      text-wrap: balance;
+      font-family: var(--font-sans);
+      font-size: clamp(13px, 0.94vw, 20px);
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #FFD9A0;
+    }
+    .take__title::before {
+      content: "";
+      flex: none;
+      width: clamp(10px, 0.73vw, 16px);
+      height: clamp(10px, 0.73vw, 16px);
+      margin-top: calc(0.65em - clamp(5px, 0.365vw, 8px)); /* centered on the first line */
+      border-radius: 50%;
+      background: var(--dot);
+      box-shadow: 0 0 10px 2px var(--dot-glow), 0 0 22px 4px var(--dot-glow-far);
+    }
+    .take:nth-child(1) { --dot: #F4A6C0; --dot-glow: rgba(244, 166, 192, 0.55); --dot-glow-far: rgba(244, 166, 192, 0.2); }
+    .take:nth-child(2) { --dot: #9C8CFF; --dot-glow: rgba(156, 140, 255, 0.6);  --dot-glow-far: rgba(156, 140, 255, 0.22); }
+    .take:nth-child(3) { --dot: #FFD9A0; --dot-glow: rgba(255, 217, 160, 0.55); --dot-glow-far: rgba(255, 217, 160, 0.2); }
+    .take__body {
+      margin-top: clamp(10px, 1vw, 20px);
+      font-family: var(--font-serif);
+      /* as large as fits: about 2.1vw, capped by height for short screens */
+      font-size: max(17px, min(2.1vw, 3.7vh));
+      line-height: 1.38;
+      color: #F1ECFF;
+    }
+
+    /* Narrow screens: stack everything; scrolling is fine */
+    @media (max-width: 900px) {
+      .slide { height: auto; min-height: 100vh; padding: 28px 24px; }
+      .take-head { flex-direction: row; align-items: center; }
+      .take-title { font-size: 48px; }
+      .back { font-size: 15px; }
+      .takeaways { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 28px; padding-top: 28px; }
+      .take { grid-row: auto; display: block; }
+      .take__title::before { margin-top: calc(0.65em - 6px); }
+      .take__title { font-size: 14px; }
+      .take__title::before { width: 12px; height: 12px; }
+      .take__body { font-size: 19px; }
+    }
+  </style>
 </head>
 <body data-keys="back">
   <div class="bg" aria-hidden="true"><canvas class="bg__canvas" id="bg-canvas"></canvas></div>
 
-  <a class="back" href="/presentation.html">← Back</a>
-
   <main class="slide">
-    <h1 class="take-title">Takeaways</h1>
+    <header class="take-head">
+      <h1 class="take-title">Takeaways</h1>
+      <a class="back" href="/presentation.html">← Back</a>
+    </header>
 
     <div class="takeaways">
       <section class="take bubble">
